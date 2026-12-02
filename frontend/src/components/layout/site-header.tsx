@@ -61,7 +61,8 @@ export function SiteHeader({ featuredProject }: { featuredProject?: FeaturedProj
       >
         <div className="container-page flex h-[4.25rem] items-center justify-between gap-6">
           <Link href="/" aria-label={`${siteConfig.name} — home`} className="rounded-md">
-            <Logo />
+            <Logo className="lg:max-[1152px]:hidden" />
+            <Logo compact className="hidden size-8 lg:max-[1152px]:block" />
           </Link>
 
           <NavigationMenu.Root

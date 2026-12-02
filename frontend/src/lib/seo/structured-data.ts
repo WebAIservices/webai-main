@@ -11,7 +11,7 @@ export function organizationJsonLd() {
     name: siteConfig.name,
     legalName: siteConfig.legalName,
     url: siteConfig.url,
-    logo: absoluteUrl("/icon.svg"),
+    logo: absoluteUrl(siteConfig.logo.square),
     description: siteConfig.description,
     ...(siteConfig.contact.email ? { email: siteConfig.contact.email } : {}),
     ...(siteConfig.contact.phone ? { telephone: siteConfig.contact.phone } : {}),

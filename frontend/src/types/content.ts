@@ -105,7 +105,7 @@ export interface Industry {
   seo: Seo;
 }
 
-export type ProjectKind = "founder-project" | "client-project" | "concept";
+export type ProjectKind = "founder-project" | "client-project" | "concept" | "website-review";
 /** live = publicly reachable demo; completed = code complete, not publicly hosted. */
 export type ProjectStatus = "live" | "completed" | "in-development" | "planned";
 

@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { PageHero } from "@/components/marketing/page-hero";
 import { CheckList, Container, CtaLink, Eyebrow, RuledPoints, Section, SectionHeader } from "@/components/marketing/primitives";
 import { ProjectCover } from "@/components/marketing/project-cover";
-import { kindLabel, statusLabel } from "@/components/marketing/project-labels";
+import { kindLabel, projectStatusLabel } from "@/components/marketing/project-labels";
 import { RelatedProjects, TechChips } from "@/components/marketing/related";
 import { FinalCta } from "@/components/sections/final-cta";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -49,6 +49,7 @@ async function ProjectPageContent({ params }: { params: PageProps<"/portfolio/[s
   const { slug } = await params;
   const [project, all] = await Promise.all([getProject(slug), getProjects()]);
   if (!project) notFound();
+  const isWebsiteReview = project.kind === "website-review";
   const related = all
     .filter((p) => p.slug !== project.slug && p.categories.some((c) => project.categories.includes(c)))
     .concat(all.filter((p) => p.slug !== project.slug))
@@ -57,7 +58,7 @@ async function ProjectPageContent({ params }: { params: PageProps<"/portfolio/[s
 
   const facts = [
     { label: "Type", value: kindLabel[project.kind] },
-    { label: "Status", value: statusLabel[project.status] },
+    { label: "Status", value: projectStatusLabel(project) },
     { label: "Category", value: project.categories.map((c) => projectCategoryTitle(c)).join(", ") },
     ...(project.year ? [{ label: "Year", value: project.year }] : []),
   ];
@@ -69,12 +70,12 @@ async function ProjectPageContent({ params }: { params: PageProps<"/portfolio/[s
           { label: "Portfolio", href: "/portfolio" },
           { label: project.title, href: `/portfolio/${project.slug}` },
         ]}
-        eyebrow="Case study"
+        eyebrow={isWebsiteReview ? "Portfolio" : "Case study"}
         title={project.title}
         lead={project.tagline}
         actions={
           <>
-            {project.links.live && <CtaLink href={project.links.live}>View live demo</CtaLink>}
+            {project.links.live && <CtaLink href={project.links.live}>{isWebsiteReview ? "Visit live website" : "View live demo"}</CtaLink>}
             {project.links.github && (
               <CtaLink href={project.links.github} variant={project.links.live ? "outline" : "default"}>
                 View source on GitHub
@@ -98,7 +99,7 @@ async function ProjectPageContent({ params }: { params: PageProps<"/portfolio/[s
         <Container>
           <ProjectCover project={project} variant="banner" priority sizes="(min-width: 1280px) 1240px, 100vw" />
           {project.images[0]?.caption && <p className="mt-3 text-[0.85rem] text-muted-foreground">{project.images[0].caption}</p>}
-          {project.kind !== "client-project" && (
+          {!isWebsiteReview && project.kind !== "client-project" && (
             <p className="mt-6 rounded-xl border border-border bg-paper-soft px-5 py-4 text-[0.9rem] text-muted-foreground">
               This is a {kindLabel[project.kind].toLowerCase()} built by {siteConfig.team[0]?.name ?? "our founding team"},
               not paid client work. It is published to show how we approach real engineering problems.
@@ -119,11 +120,11 @@ async function ProjectPageContent({ params }: { params: PageProps<"/portfolio/[s
       <Section tone="soft">
         <Container className="grid gap-12 md:grid-cols-2">
           <div>
-            <Eyebrow>The problem</Eyebrow>
+            <Eyebrow>{isWebsiteReview ? "Website purpose" : "The problem"}</Eyebrow>
             <p className="mt-6 text-[1.05rem] leading-[1.75] text-foreground/85">{project.problem}</p>
           </div>
           <div>
-            <Eyebrow>The solution</Eyebrow>
+            <Eyebrow>{isWebsiteReview ? "Website experience" : "The solution"}</Eyebrow>
             <p className="mt-6 text-[1.05rem] leading-[1.75] text-foreground/85">{project.solution}</p>
           </div>
         </Container>
@@ -135,24 +136,26 @@ async function ProjectPageContent({ params }: { params: PageProps<"/portfolio/[s
             <SectionHeader eyebrow="Features" title="What it does" align="stack" className="mb-8" />
             <CheckList items={project.features} />
           </div>
-          <div className="lg:col-span-7">
-            <SectionHeader eyebrow="Technology" title="Stack" align="stack" className="mb-8" />
-            <dl className="border-t border-border">
-              {project.stack.map((group) => (
-                <div key={group.label} className="grid gap-3 border-b border-border py-5 sm:grid-cols-[9rem_1fr]">
-                  <dt className="type-eyebrow pt-1 text-muted-foreground">{group.label}</dt>
-                  <dd className="flex flex-wrap gap-1.5">
-                    {group.items.map((item) => (
-                      <span key={item} className="rounded-md border border-border px-2 py-1 font-mono text-[0.75rem]">
-                        {item}
-                      </span>
-                    ))}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <TechChips slugs={project.technologies} className="mt-8" />
-          </div>
+          {!isWebsiteReview && (
+            <div className="lg:col-span-7">
+              <SectionHeader eyebrow="Technology" title="Stack" align="stack" className="mb-8" />
+              <dl className="border-t border-border">
+                {project.stack.map((group) => (
+                  <div key={group.label} className="grid gap-3 border-b border-border py-5 sm:grid-cols-[9rem_1fr]">
+                    <dt className="type-eyebrow pt-1 text-muted-foreground">{group.label}</dt>
+                    <dd className="flex flex-wrap gap-1.5">
+                      {group.items.map((item) => (
+                        <span key={item} className="rounded-md border border-border px-2 py-1 font-mono text-[0.75rem]">
+                          {item}
+                        </span>
+                      ))}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <TechChips slugs={project.technologies} className="mt-8" />
+            </div>
+          )}
         </Container>
       </Section>
 
@@ -183,18 +186,20 @@ async function ProjectPageContent({ params }: { params: PageProps<"/portfolio/[s
         </Section>
       )}
 
-      <Section>
-        <Container>
-          <SectionHeader eyebrow="Engineering challenges" title="Problems worth writing about" align="stack" />
-          <RuledPoints points={project.challenges} columns={project.challenges.length > 2 ? 3 : 2} />
-          {project.outcomes.length > 0 && (
-            <div className="mt-16">
-              <Eyebrow>Verified outcomes</Eyebrow>
-              <CheckList items={project.outcomes} className="mt-6" />
-            </div>
-          )}
-        </Container>
-      </Section>
+      {!isWebsiteReview && (
+        <Section>
+          <Container>
+            <SectionHeader eyebrow="Engineering challenges" title="Problems worth writing about" align="stack" />
+            <RuledPoints points={project.challenges} columns={project.challenges.length > 2 ? 3 : 2} />
+            {project.outcomes.length > 0 && (
+              <div className="mt-16">
+                <Eyebrow>Verified outcomes</Eyebrow>
+                <CheckList items={project.outcomes} className="mt-6" />
+              </div>
+            )}
+          </Container>
+        </Section>
+      )}
 
       {project.images.length > 1 && (
         <Section tone="soft" size="sm">
@@ -229,7 +234,9 @@ async function ProjectPageContent({ params }: { params: PageProps<"/portfolio/[s
           name: project.title,
           description: project.summary,
           url: absoluteUrl(`/portfolio/${project.slug}`),
-          creator: { "@id": `${siteConfig.url}/#organization` },
+          ...(isWebsiteReview
+            ? { about: { "@type": "WebSite", url: project.links.live } }
+            : { creator: { "@id": `${siteConfig.url}/#organization` } }),
           ...(project.links.github ? { codeRepository: project.links.github } : {}),
           ...(project.year ? { dateCreated: project.year } : {}),
         }}

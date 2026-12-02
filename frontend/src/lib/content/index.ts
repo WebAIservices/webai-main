@@ -12,6 +12,7 @@ import { industries as localIndustries } from "@/content/industries";
 import { projects as localProjects } from "@/content/projects";
 import { services as localServices } from "@/content/services";
 import { technologies as localTechnologies } from "@/content/technologies";
+import { siteConfig } from "@agency/shared/config/site";
 import type { BlogCategorySlug, ProjectCategorySlug } from "@agency/shared/content/taxonomy";
 import {
   fetchSanityAuthors,
@@ -82,11 +83,17 @@ export async function getIndustry(slug: string): Promise<Industry | undefined> {
 /* Portfolio                                                           */
 /* ------------------------------------------------------------------ */
 
+const retiredProjectSlugs = new Set(["ai-compiler", "credit-approval-system", "restaurant-ordering-platform"]);
+
 export async function getProjects(): Promise<Project[]> {
   "use cache";
   cacheLife("hours");
   cacheTag("project");
-  return preferCms(await fetchSanityProjects(), localProjects);
+  const cms = (await fetchSanityProjects())?.filter((project) => !retiredProjectSlugs.has(project.slug));
+  if (!cms?.length) return localProjects;
+
+  const cmsSlugs = new Set(cms.map((project) => project.slug));
+  return [...cms, ...localProjects.filter((project) => project.kind === "website-review" && !cmsSlugs.has(project.slug))];
 }
 
 export async function getProject(slug: string): Promise<Project | undefined> {
@@ -111,6 +118,7 @@ export async function getProjectsFor(filter: {
   const all = await getProjects();
   const matches = all.filter(
     (p) =>
+      p.kind !== "website-review" &&
       p.slug !== filter.exclude &&
       ((filter.service && p.services.includes(filter.service as Project["services"][number])) ||
         (filter.technology && p.technologies.includes(filter.technology as Project["technologies"][number])) ||
@@ -138,7 +146,15 @@ export async function getAuthors(): Promise<Author[]> {
   "use cache";
   cacheLife("hours");
   cacheTag("author");
-  return preferCms(await fetchSanityAuthors(), localAuthors);
+  return preferCms(await fetchSanityAuthors(), localAuthors).map((author) => {
+    const editorial = localAuthors.find((local) => local.slug === author.slug);
+    if (!editorial) return author;
+    return {
+      ...author,
+      name: author.name.replace(/\bTessera(?: Labs)?\b/gi, siteConfig.name),
+      bio: author.bio?.replace(/\bTessera(?: Labs)?\b/gi, siteConfig.name) ?? editorial.bio,
+    };
+  });
 }
 
 function localPostToDetail(post: BlogPost, authors: Author[]): PostDetail {

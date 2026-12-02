@@ -100,7 +100,8 @@ industries.forEach((i, order) =>
   }),
 );
 
-projects.forEach((p, order) =>
+// Website reviews are served from local content alongside Sanity projects.
+projects.filter((p) => p.kind !== "website-review").forEach((p, order) =>
   docs.push({
     _id: `project.${p.slug}`,
     _type: "project",

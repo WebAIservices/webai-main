@@ -1,13 +1,13 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { siteConfig } from "@agency/shared/config/site";
 
 export const ogSize = { width: 1200, height: 630 };
 
-/** Branded Open Graph card: ink background, tile mark, title and eyebrow. */
+/** Branded Open Graph card with the site mark, title and eyebrow. */
 export function renderOgImage({ title, eyebrow }: { title: string; eyebrow?: string }) {
-  const tile = (fill: string, opacity = 1) => (
-    <div style={{ width: 26, height: 26, borderRadius: 5, background: fill, opacity }} />
-  );
+  const mark = readFileSync(join(process.cwd(), "public", "brand", "mark.png")).toString("base64");
   return new ImageResponse(
     (
       <div
@@ -27,22 +27,15 @@ export function renderOgImage({ title, eyebrow }: { title: string; eyebrow?: str
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            <div style={{ display: "flex", gap: 6 }}>
-              {tile("#fff")}
-              {tile("#fff")}
-              {tile("#3B82F6")}
-            </div>
-            <div style={{ display: "flex", gap: 6, paddingLeft: 32 }}>{tile("#fff")}</div>
-            <div style={{ display: "flex", gap: 6, paddingLeft: 32 }}>{tile("#fff", 0.55)}</div>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders images directly. */}
+          <img src={`data:image/png;base64,${mark}`} alt="" width={90} height={90} style={{ borderRadius: 5 }} />
           <div style={{ fontSize: 34, fontWeight: 600, letterSpacing: -1 }}>{siteConfig.name}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
           {eyebrow && <div style={{ fontSize: 24, letterSpacing: 4, textTransform: "uppercase", color: "#93B4FF" }}>{eyebrow}</div>}
           <div style={{ fontSize: title.length > 60 ? 58 : 70, lineHeight: 1.05, letterSpacing: -2, fontWeight: 600, maxWidth: 1000 }}>{title}</div>
         </div>
-        <div style={{ fontSize: 24, color: "rgba(255,255,255,0.55)" }}>{siteConfig.url.replace(/^https?:\/\//, "")}</div>
+        <div style={{ fontSize: 24, color: "rgba(255,255,255,0.55)" }}>{new URL(siteConfig.officialUrl).hostname}</div>
       </div>
     ),
     ogSize,

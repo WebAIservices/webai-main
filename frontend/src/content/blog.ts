@@ -1,11 +1,12 @@
+import { siteConfig } from "@agency/shared/config/site";
 import type { Author, BlogPost } from "@/types/content";
 
 export const authors: Author[] = [
   {
     slug: "tessera-editorial",
-    name: "Tessera Labs Editorial",
+    name: `${siteConfig.name} Editorial`,
     role: "Engineering & strategy notes",
-    bio: "Practical notes from the Tessera Labs team on planning, building and running software projects.",
+    bio: `Practical notes from the ${siteConfig.name} team on planning, building and running software projects.`,
   },
 ];
 

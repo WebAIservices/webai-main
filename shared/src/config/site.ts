@@ -1,9 +1,8 @@
 /**
  * Single source of truth for brand and company facts.
  *
- * The agency name is temporary. Changing the values here (and the logo
- * component in `src/components/brand/logo.tsx`) rebrands the whole site,
- * including metadata, structured data, emails and the CMS studio title.
+ * The brand configuration is used by the site, metadata, structured data,
+ * emails and the CMS studio title.
  *
  * Contact details and social links are read from environment variables so
  * nothing is ever invented: an empty value hides the corresponding UI.
@@ -38,19 +37,23 @@ const socialCandidates: { platform: SocialPlatform; label: string; url: string |
   { platform: "dribbble", label: "Dribbble", url: env("NEXT_PUBLIC_SOCIAL_DRIBBBLE") },
 ];
 
+const brandName = "WebAIServices";
+const officialUrl = "https://webaiservices.com";
+
 export const siteConfig = {
-  name: "Tessera Labs",
-  shortName: "Tessera",
-  legalName: env("NEXT_PUBLIC_LEGAL_NAME") ?? "Tessera Labs",
+  name: brandName,
+  shortName: brandName,
+  legalName: env("NEXT_PUBLIC_LEGAL_NAME") ?? brandName,
   tagline: "Software, crafted to last.",
   description:
-    "Tessera Labs is a software development studio building websites, web and mobile applications, SaaS products and practical AI systems for growing businesses worldwide.",
-  url: (env("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000").replace(/\/$/, ""),
+    `${brandName} is a software development studio building websites, web and mobile applications, SaaS products and practical AI systems for growing businesses worldwide.`,
+  officialUrl,
+  url: (env("NEXT_PUBLIC_SITE_URL") ?? (process.env.NODE_ENV === "production" ? officialUrl : "http://localhost:3000")).replace(/\/$/, ""),
   locale: "en",
   /** Used in copy such as "a three-person founding team". Keep factual. */
   founded: env("NEXT_PUBLIC_FOUNDED_YEAR"),
   logo: {
-    /** Rendered from an inline SVG component; this path is used for emails and JSON-LD. */
+    full: "/brand/webaiservices.webp",
     square: "/brand/mark.png",
   },
   brandColors: {
@@ -118,8 +121,8 @@ export const siteConfig = {
     },
   ] satisfies TeamMemberConfig[],
   seo: {
-    titleTemplate: "%s · Tessera Labs",
-    defaultTitle: "Tessera Labs — Software Development Studio",
+    titleTemplate: `%s · ${brandName}`,
+    defaultTitle: `${brandName} — Software Development Studio`,
     keywords: [
       "software development company",
       "web application development",

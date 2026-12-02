@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/portfolio/categor
   const projects = await getProjectsByCategory(category.slug);
   return {
     title: `${category.title} Portfolio`,
-    description: `${category.title} projects: real builds with source code and architecture write-ups.`,
+    description: `Explore ${category.title} projects, with feature overviews and links to live websites or source code where available.`,
     alternates: { canonical: `/portfolio/category/${slug}` },
     // Thin category pages stay out of the index until they have projects.
     robots: projects.length === 0 ? { index: false, follow: true } : undefined,
