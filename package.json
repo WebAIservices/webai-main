@@ -1,0 +1,30 @@
+{
+  "name": "agency-website",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend",
+    "shared"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n backend,frontend -c blue,magenta \"npm:dev -w @agency/backend\" \"npm:dev -w @agency/frontend\"",
+    "dev:frontend": "npm run dev -w @agency/frontend",
+    "dev:backend": "npm run dev -w @agency/backend",
+    "build": "npm run build -w @agency/backend && npm run build -w @agency/frontend",
+    "start": "concurrently -k -n backend,frontend \"npm:start -w @agency/backend\" \"npm:start -w @agency/frontend\"",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:db": "npm run test:db -w @agency/backend",
+    "test:e2e": "playwright test",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run test:db"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "concurrently": "^9.2.0"
+  },
+  "engines": {
+    "node": ">=20.9"
+  }
+}

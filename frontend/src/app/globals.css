@@ -1,0 +1,404 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ------------------------------------------------------------------ */
+/* Theme tokens                                                        */
+/* ------------------------------------------------------------------ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-paper: var(--paper);
+  --color-paper-soft: var(--paper-soft);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-violet: var(--violet);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-hairline: var(--hairline);
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --container-content: 77.5rem;
+}
+
+:root {
+  /* Brand palette */
+  --ink: #0b1120;
+  --ink-soft: #131b2e;
+  --paper: #ffffff;
+  --paper-soft: #f6f7f9;
+  --brand: #2563eb;
+  --brand-strong: #1d4ed8;
+  --brand-soft: #eff4ff;
+  --violet: #7c3aed;
+  --success: #15803d;
+  --warning: #b45309;
+  --hairline: #e6e8ec;
+
+  /* shadcn semantic tokens mapped to the brand */
+  --background: var(--paper);
+  --foreground: #111827;
+  --card: var(--paper);
+  --card-foreground: #111827;
+  --popover: var(--paper);
+  --popover-foreground: #111827;
+  --primary: var(--brand);
+  --primary-foreground: #ffffff;
+  --secondary: #f1f3f6;
+  --secondary-foreground: #111827;
+  --muted: #f1f3f6;
+  --muted-foreground: #5b6472;
+  --accent: #f1f3f6;
+  --accent-foreground: #111827;
+  --destructive: #dc2626;
+  --border: var(--hairline);
+  --input: #d9dde3;
+  --ring: var(--brand);
+  --chart-1: #2563eb;
+  --chart-2: #0ea5e9;
+  --chart-3: #7c3aed;
+  --chart-4: #15803d;
+  --chart-5: #b45309;
+  --radius: 0.625rem;
+  --sidebar: #f8f9fb;
+  --sidebar-foreground: #111827;
+  --sidebar-primary: var(--ink);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eceff3;
+  --sidebar-accent-foreground: #111827;
+  --sidebar-border: var(--hairline);
+  --sidebar-ring: var(--brand);
+}
+
+/* Dark "ink" sections re-map the semantic tokens locally so every
+   component placed inside one adapts without extra props. */
+.surface-ink {
+  --background: var(--ink);
+  --foreground: #f3f5f9;
+  --card: var(--ink-soft);
+  --card-foreground: #f3f5f9;
+  --popover: var(--ink-soft);
+  --popover-foreground: #f3f5f9;
+  --secondary: rgb(255 255 255 / 0.08);
+  --secondary-foreground: #f3f5f9;
+  --muted: rgb(255 255 255 / 0.06);
+  --muted-foreground: #a3adbd;
+  --accent: rgb(255 255 255 / 0.08);
+  --accent-foreground: #ffffff;
+  --border: rgb(255 255 255 / 0.1);
+  --hairline: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.16);
+  --ring: #60a5fa;
+  --brand-soft: rgb(37 99 235 / 0.16);
+  background-color: var(--ink);
+  color: var(--foreground);
+  color-scheme: dark;
+}
+
+.dark {
+  --background: var(--ink);
+  --foreground: #f3f5f9;
+  --card: var(--ink-soft);
+  --card-foreground: #f3f5f9;
+  --popover: var(--ink-soft);
+  --popover-foreground: #f3f5f9;
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+  --secondary: rgb(255 255 255 / 0.08);
+  --secondary-foreground: #f3f5f9;
+  --muted: rgb(255 255 255 / 0.06);
+  --muted-foreground: #a3adbd;
+  --accent: rgb(255 255 255 / 0.08);
+  --accent-foreground: #ffffff;
+  --destructive: #f87171;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.16);
+  --ring: #60a5fa;
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--brand) 22%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Type scale (fluid). Named without the `text-` prefix so class        */
+/* merging never confuses them with colour utilities.                   */
+/* ------------------------------------------------------------------ */
+
+@utility type-display {
+  font-family: var(--font-heading);
+  font-size: clamp(2.5rem, 1.7rem + 3.2vw, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  font-weight: 500;
+}
+
+@utility type-h1 {
+  font-family: var(--font-heading);
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+
+@utility type-h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.85rem, 1.35rem + 2vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+}
+
+@utility type-h3 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.3rem, 1.12rem + 0.7vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+}
+
+@utility type-h4 {
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+}
+
+@utility type-lead {
+  font-size: clamp(1.075rem, 1rem + 0.35vw, 1.3rem);
+  line-height: 1.6;
+  letter-spacing: -0.005em;
+}
+
+@utility type-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+@utility type-meta {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+/* Layout helpers */
+@utility container-page {
+  width: 100%;
+  max-width: calc(var(--container-content) + 2 * clamp(1.25rem, 4vw, 2.5rem));
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+@utility section-y {
+  padding-block: clamp(4rem, 2.75rem + 4.5vw, 7rem);
+}
+
+@utility section-y-sm {
+  padding-block: clamp(3rem, 2rem + 4vw, 5.5rem);
+}
+
+/* Faint engineering grid used behind a few hero/diagram areas */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--foreground) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 6%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+@utility link-underline {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  transition: text-decoration-color 160ms ease;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Long-form article typography (blog, legal, case studies) */
+@utility prose-custom {
+  color: var(--foreground);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  & > * + * {
+    margin-top: 1.15em;
+  }
+  & h2 {
+    font-size: 1.75rem;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin-top: 2.2em;
+    font-weight: 500;
+    scroll-margin-top: 6rem;
+  }
+  & h3 {
+    font-size: 1.3rem;
+    line-height: 1.35;
+    margin-top: 1.8em;
+    font-weight: 500;
+    scroll-margin-top: 6rem;
+  }
+  & a {
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  & ul {
+    list-style: disc;
+    padding-left: 1.3em;
+  }
+  & ol {
+    list-style: decimal;
+    padding-left: 1.3em;
+  }
+  & li + li {
+    margin-top: 0.4em;
+  }
+  & li::marker {
+    color: var(--muted-foreground);
+  }
+  & strong {
+    font-weight: 600;
+  }
+  & blockquote {
+    border-left: 2px solid var(--brand);
+    padding-left: 1.1em;
+    color: var(--muted-foreground);
+  }
+  & code:not(pre code) {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    background: var(--muted);
+    border-radius: 4px;
+    padding: 0.1em 0.35em;
+  }
+  & pre {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.65;
+    background: var(--ink);
+    color: #e5e9f0;
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    overflow-x: auto;
+  }
+  & hr {
+    border-color: var(--border);
+  }
+  & table {
+    width: 100%;
+    font-size: 0.95rem;
+    border-collapse: collapse;
+  }
+  & th,
+  & td {
+    border-bottom: 1px solid var(--border);
+    padding: 0.6em 0.5em;
+    text-align: left;
+  }
+}
