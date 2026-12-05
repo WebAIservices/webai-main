@@ -32,7 +32,7 @@ export function contentSecurityPolicy({ studio }: { studio: boolean }): string {
     "https://www.googletagmanager.com",
   ];
 
-  const apiOrigin = origin(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000");
+  const apiOrigin = origin(process.env.NEXT_PUBLIC_API_URL ?? (isDev ? "http://localhost:4000" : undefined));
   const connectSrc = [
     apiOrigin,
     "'self'",

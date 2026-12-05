@@ -114,7 +114,7 @@ export function EnquiryForm() {
       <Field id="enquiry-email" label="Email Address" error={errors.email?.message} className="min-w-0">
         <input className={inputClass} type="email" autoComplete="email" placeholder="you@company.com" required {...register("email")} />
       </Field>
-      <Field id="enquiry-phone" label="Phone Number" optional error={errors.phone?.message} className="min-w-0">
+      <Field id="enquiry-phone" label="Phone Number"  className="min-w-0">
         <input className={inputClass} type="tel" autoComplete="tel" placeholder="+91 98765 43210" {...register("phone")} />
       </Field>
       <Field id="enquiry-company" label="Company / Business Name" optional error={errors.company?.message} className="min-w-0 sm:col-span-2">

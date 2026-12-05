@@ -1,9 +1,107 @@
 # Deployment guide
 
-The web app (`frontend`) runs on Vercel and the API (`backend`) on any Node host (Render, Railway, Fly), with
-Supabase (database + auth), Sanity (content), Resend (email) and Cloudflare (DNS + Turnstile). Each app has its own
-`.env.example` (`frontend/.env.example`, `backend/.env.example`); server secrets belong to the API only. Set up **two environments** — `staging` (Vercel preview + a separate Supabase project and Sanity dataset)
-and `production`.
+For Hosting.com, use one production worker for Next.js and Express. The two workspaces can still run independently in local development and in split deployments. The split deployment steps below use Vercel and a Node host. Each workspace has its own development template in `frontend/.env.example` and `backend/.env.example`.
+
+## Hosting.com Mini IN with Enhance
+
+The production entry point starts one HTTP listener on `0.0.0.0:3000`. It sends `/v1/*`, `/internal/*` and `/health` to the existing Express app. Next.js handles the other paths, including `/api/*`, auth callbacks and static assets. A GitHub deploy must produce both `backend/dist/app.js` and `frontend/.next/BUILD_ID` in the same release. The independent Express entry point is also built as `backend/dist/server.js`.
+
+### Build-time environment
+
+Use the following as shell assignments in `$HOME/webaiservices-build.env` for the website user. The home directory holds `deploys` in Enhance, so this file persists when `deploys/current` changes. Keep it outside the website document root.
+
+```sh
+NODE_ENV=production
+WEB_BUILD_SERIAL=1
+NEXT_TELEMETRY_DISABLED=1
+NEXT_PUBLIC_SITE_URL='https://webaiservices.com'
+NEXT_PUBLIC_API_URL=''
+NEXT_PUBLIC_SUPABASE_URL='https://YOUR_PROJECT_REF.supabase.co'
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY='YOUR_SUPABASE_PUBLISHABLE_KEY'
+
+# Copy existing public settings where applicable.
+# NEXT_PUBLIC_TURNSTILE_SITE_KEY='YOUR_EXISTING_SITE_KEY'
+# NEXT_PUBLIC_SANITY_PROJECT_ID='YOUR_EXISTING_PROJECT_ID'
+# NEXT_PUBLIC_SANITY_DATASET='production'
+# NEXT_PUBLIC_SANITY_API_VERSION='2026-11-01'
+# NEXT_PUBLIC_CONTACT_EMAIL='YOUR_PUBLIC_CONTACT_EMAIL'
+# NEXT_PUBLIC_GA_MEASUREMENT_ID='YOUR_EXISTING_MEASUREMENT_ID'
+```
+
+Use the existing Supabase project values. Next.js embeds the public variables when it builds. An empty `NEXT_PUBLIC_API_URL` makes the browser call the API on the website origin. The frontend production build can finish before the combined listener exists. `WEB_BUILD_SERIAL=1` limits Next.js prerendering to one worker and one page at a time. The backend and frontend builds run in sequence.
+
+Set this **GitHub build command** for the existing site, from the repository root.
+
+```sh
+set -a && . "$HOME/webaiservices-build.env" && set +a && npm ci --include=dev && npm run build -w @agency/backend && npm run build -w @agency/frontend
+```
+
+Keep `node_modules` with the release. Both applications resolve their npm workspace dependencies there at runtime. Use the regular Next.js production output with Cache Components enabled. The custom startup uses that build directly. Next.js standalone output generates its own server and is incompatible with a custom server.
+
+### Runtime worker environment
+
+Enter these values on the existing frontend worker under **Environment Variables**. Copy the Supabase secret key and security values from the existing backend worker through Enhance. Keep them out of the GitHub build configuration, browser variables and repository.
+
+```dotenv
+NODE_ENV=production
+PORT=3000
+NEXT_TELEMETRY_DISABLED=1
+NEXT_PUBLIC_SITE_URL=https://webaiservices.com
+NEXT_PUBLIC_API_URL=
+WEB_ORIGIN=https://webaiservices.com
+TRUST_PROXY_HOPS=1
+NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+SUPABASE_SECRET_KEY=YOUR_SUPABASE_SECRET_KEY
+INTERNAL_API_KEY=YOUR_EXISTING_SERVER_ONLY_INTERNAL_API_KEY
+IP_HASH_SALT=YOUR_EXISTING_SERVER_ONLY_IP_HASH_SALT
+
+# Copy these if already configured.
+# NEXT_PUBLIC_TURNSTILE_SITE_KEY=YOUR_EXISTING_SITE_KEY
+# TURNSTILE_SECRET_KEY=YOUR_EXISTING_TURNSTILE_SECRET
+# NEXT_PUBLIC_SANITY_PROJECT_ID=YOUR_EXISTING_PROJECT_ID
+# NEXT_PUBLIC_SANITY_DATASET=production
+# NEXT_PUBLIC_SANITY_API_VERSION=2026-11-01
+# SANITY_API_READ_TOKEN=YOUR_EXISTING_SERVER_ONLY_SANITY_READ_TOKEN
+# SANITY_REVALIDATE_SECRET=YOUR_EXISTING_SERVER_ONLY_WEBHOOK_SECRET
+```
+
+Match the public settings in both environments. Carry over any additional contact, legal name or CMS settings currently used by the site. The startup script sets the server-side `API_URL` to `http://127.0.0.1:3000` (or the configured `PORT`). The loopback URL keeps Next.js Server Actions and CRM requests inside the worker. Behind Enhance, the public site URL and the proxy's forwarded HTTPS scheme keep auth redirects on `https://webaiservices.com`. `TRUST_PROXY_HOPS=1` assumes Enhance is the single trusted hop immediately before Node. Confirm the hop count if the proxy chain differs.
+
+Email variables are optional for startup and enquiry storage. Existing delivery settings may be carried over if already in use.
+
+### Cutover
+
+1. In **Websites → webaiservices.com → GitHub**, record the last working revision, deployment, build command and build-time settings. In **Advanced → Worker processes**, record both workers' settings. Keep secrets in Enhance. Pause automatic deploys while changing the configuration.
+2. Put the port-4000 backend worker in **Manual**. If it is running, stop it in Enhance and verify it stays stopped. Keep its worker configuration available for rollback. The frontend worker continues serving the current page on port 3000.
+3. Set the GitHub build command above and deploy the approved revision. Enhance leaves `deploys/current` pointing at the old release if the build fails. Once the build succeeds, verify that the new release contains `backend/dist/app.js` and `frontend/.next/BUILD_ID`. Enhance may restart automatic workers when it switches the release. Plan a short window between this switch and the next step because the new browser build expects the API at the same origin.
+4. On the existing frontend worker, save the runtime variables and use these settings.
+
+   | Enhance setting | Value |
+   | --- | --- |
+   | Node.js version | `24.23.0` |
+   | Working directory | `deploys/current` |
+   | Startup command | `node --enable-source-maps frontend/production-server.mjs` |
+   | Start mode | Automatic |
+   | HTTP proxy | On |
+   | WebSocket proxy | Off |
+   | Proxy path | `/` |
+   | Proxy port | `3000` |
+
+5. Start or restart the worker and open **View logs**. Expect `WebAIServices listening on 0.0.0.0:3000 (PID …)`. Check `https://webaiservices.com/health` for `data.status: "up"`, open the homepage and `/get-quote`, and confirm `/contact` redirects there. Submit a labelled test enquiry and check its record and linked lead in the CRM. Verify team sign-in and an authorized CRM page. Restart the worker once and repeat the health check.
+6. After cutover, leave the backend worker in Manual and stopped. Re-enable automatic GitHub deploys if desired after verifying the release.
+
+### Rollback
+
+If the combined startup fails, switch the frontend worker to Manual while restoring its saved startup command and environment. Restore the saved GitHub build settings and redeploy the last working tag or revision, or select that release if your panel offers a restore option. Confirm `deploys/current` points to the intended release before returning the frontend worker to Automatic. Restore the backend worker's prior mode and proxy settings only if that prior deployment used a working separate backend. Verify the homepage and, if the prior deployment supported submissions, the previous enquiry path.
+
+If the serial build or the one-worker startup still hits the shared container limit, retain the last working release. The build setting reduces concurrency, and one worker reduces runtime overhead. Hosting.com still enforces its process and thread limit.
+
+### Local production smoke test
+
+Run `npm run build` followed by `npm run test:hosting`. The smoke test starts the actual combined entry point on a local port, without live credentials, and checks the frontend, auth callbacks, Next.js API routing and Express guards. The same entry point can be started locally with `npm run start:hosting`. Use `node --enable-source-maps frontend/production-server.mjs` in Enhance to start Node directly.
+
+References: [Enhance GitHub deployment and release behavior](https://enhance.com/docs/github-deploy/github-deploy-on-enhance), [Enhance workers](https://enhance.com/docs/website-tools/worker-processes), [Next.js custom servers](https://nextjs.org/docs/app/guides/custom-server).
 
 ## 1. Supabase
 

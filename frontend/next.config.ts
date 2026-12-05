@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   reactStrictMode: true,
+  // Shared hosting has a low process limit. Keep prerendering serial for that build.
+  ...(process.env.WEB_BUILD_SERIAL === "1" && {
+    experimental: { cpus: 1, staticGenerationMaxConcurrency: 1 },
+  }),
   // The shared workspace package ships TypeScript source.
   transpilePackages: ["@agency/shared"],
   turbopack: {

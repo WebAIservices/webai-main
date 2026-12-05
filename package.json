@@ -13,11 +13,13 @@
     "dev:backend": "npm run dev -w @agency/backend",
     "build": "npm run build -w @agency/backend && npm run build -w @agency/frontend",
     "start": "concurrently -k -n backend,frontend \"npm:start -w @agency/backend\" \"npm:start -w @agency/frontend\"",
+    "start:hosting": "node --enable-source-maps frontend/production-server.mjs",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "test:db": "npm run test:db -w @agency/backend",
     "test:e2e": "playwright test",
+    "test:hosting": "node --test tests/smoke/hosting.test.mjs",
     "check": "npm run typecheck && npm run lint && npm run test && npm run test:db"
   },
   "devDependencies": {

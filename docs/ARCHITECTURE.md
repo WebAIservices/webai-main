@@ -22,6 +22,8 @@ The repository is an npm-workspaces monorepo with two deployable apps. `frontend
 (`@agency/shared`) holds what both need: Zod schemas, types, the permission matrix, site config, taxonomy, DTOs and
 demo members. Migrations stay in `supabase/` at the root.
 
+On Hosting.com, [the combined production server](DEPLOYMENT_GUIDE.md#hostingcom-mini-in-with-enhance) runs both apps in one Node.js worker on port 3000. It dispatches API paths directly to the existing Express app, with the remaining requests served by Next.js. Next.js calls Express over the same worker's loopback address for server-side requests.
+
 ## Rendering model
 
 - **Cache Components** is on (the Next.js 16 default for new apps). Content getters in `frontend/src/lib/content/` use
@@ -70,7 +72,7 @@ identity in an `X-Demo-Member` header instead of a token. Neither fallback runs 
 
 ## Public form pipeline
 
-Browser forms post directly to the API (`NEXT_PUBLIC_API_URL`, allowed by CORS and the CSP).
+Browser forms use the website origin in the combined production deployment. Split deployments can set `NEXT_PUBLIC_API_URL` to an explicit API origin allowed by CORS and the CSP.
 `guardPublicForm()` (`backend/src/lib/api/public-form.ts`): size-capped JSON → Postgres rate limit (hashed IP) → Zod
 validation (shared with the browser via `@agency/shared`) → honeypot + timing heuristic → Turnstile verification. Then
 `submitEnquiry()` saves first, and only afterwards (`runAfterResponse`, post-response) sends the confirmation and

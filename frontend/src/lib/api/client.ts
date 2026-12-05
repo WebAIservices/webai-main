@@ -31,7 +31,9 @@ export async function postJson<T>(url: string, body: unknown, init?: RequestInit
   }
 }
 
-/** Public base URL of the backend API (backend), used by browser-side form posts. */
-export const PUBLIC_API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/$/, "");
+/** Production defaults to same-origin paths. Local development runs Express separately. */
+export const PUBLIC_API_URL = (
+  process.env.NEXT_PUBLIC_API_URL ?? (process.env.NODE_ENV === "production" ? "" : "http://localhost:4000")
+).replace(/\/$/, "");
 
 export const apiUrl = (path: string) => `${PUBLIC_API_URL}${path}`;

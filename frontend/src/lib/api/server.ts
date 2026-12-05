@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { authMode, DEMO_COOKIE, DEMO_HEADER } from "@agency/shared/lib/auth/members";
 import type { ApiEnvelope, ApiErrorBody } from "@agency/shared/api/dto";
 import { getServerClient } from "@/lib/supabase/server";
@@ -50,6 +51,8 @@ function buildUrl(path: string, query?: Query) {
 
 /** Raw response (for non-JSON endpoints such as CSV export). */
 export async function apiRaw(path: string, init: { method?: string; query?: Query; body?: unknown } = {}): Promise<Response> {
+  // The API listener is available at request time, after Next.js prerendering.
+  await connection();
   const headers: Record<string, string> = { Accept: "application/json", ...(await authHeaders()) };
   if (init.body !== undefined) headers["Content-Type"] = "application/json";
   try {
