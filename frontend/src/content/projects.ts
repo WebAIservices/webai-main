@@ -5,120 +5,7 @@ import type { Project } from "@/types/content";
  * Screenshots in /public/projects were captured from the live sites.
  */
 export const projects: Project[] = [
-  {
-    slug: "codeinterview",
-    title: "CodeInterview",
-    tagline: "Real-time collaborative coding interview platform",
-    kind: "founder-project",
-    status: "live",
-    categories: ["web-applications", "saas-platforms"],
-    industries: ["education", "startups-saas"],
-    services: ["web-application-development", "saas-development", "api-development-integration"],
-    technologies: ["react", "javascript", "tailwind-css", "nodejs", "expressjs", "mongodb"],
-    summary:
-      "A full-stack platform for mock technical interviews and pair programming: a shared code editor, video rooms, chat, sandboxed code execution and solo practice problems.",
-    overview:
-      "CodeInterview lets two people work on the same code at the same time while they talk. A host opens a public room or shares an invite code for a private one; both participants edit together in a Monaco editor, run code in a hosted sandbox, and talk over video with chat, screen sharing and reactions. Between interviews, candidates can practise problems by difficulty, and hosts can review past sessions with saved code snapshots and execution history.",
-    problem:
-      "Remote technical interviews usually mean juggling three tools at once — a video call, a shared document that cannot run code, and a separate online compiler. Context gets lost between them, nothing is recorded in one place, and running untrusted code safely is not something an interview team should have to think about.",
-    solution:
-      "One application that combines the three. Editor state and collaborator cursors are synchronized with Yjs over WebSockets and persisted to MongoDB, so a session survives reconnects. Video, chat and screen sharing are delegated to Stream rather than rebuilt. Code never runs on the application server: the Express API forwards it to an isolated sandbox provider with per-user and per-process limits on starts, concurrency, runtime and payload size. Authentication is handled by Clerk, and background jobs (user lifecycle events, cleanup of inactive rooms) run through Inngest.",
-    features: [
-      "Public rooms and private rooms joined by invite code",
-      "Shared Monaco editor with live collaborator cursors (Yjs + WebSockets)",
-      "Video, chat, screen sharing and reactions",
-      "Sandboxed execution for JavaScript, Python, Java and C++ via API",
-      "Practice mode with problems by difficulty and output comparison",
-      "Session history with code snapshots and execution logs",
-      "Per-user and per-process execution rate limits",
-      "Automatic completion of inactive rooms via session heartbeats",
-    ],
-    stack: [
-      { label: "Frontend", items: ["React 19", "Vite", "Tailwind CSS", "daisyUI", "TanStack Query", "Axios"] },
-      { label: "Backend", items: ["Node.js", "Express 5", "MongoDB", "Mongoose"] },
-      { label: "Collaboration", items: ["Monaco Editor", "Yjs", "y-monaco", "WebSockets"] },
-      { label: "Services", items: ["Clerk (auth)", "Stream (video & chat)", "OnlineCompiler.io (sandbox)", "Inngest (jobs)"] },
-    ],
-    architecture: {
-      description:
-        "The browser talks to three back ends: the Express REST API for sessions and execution, a Yjs WebSocket server for shared editor state (both in the same Node process), and Stream for media. MongoDB stores users, sessions and the collaborative document; execution is delegated to an external sandbox.",
-      flow: [
-        { from: "Browser", to: "Express API", label: "REST" },
-        { from: "Browser", to: "Yjs server", label: "Shared code & cursors" },
-        { from: "Browser", to: "Stream", label: "Video & chat" },
-        { from: "Express API", to: "MongoDB", label: "Sessions & users" },
-        { from: "Yjs server", to: "MongoDB", label: "Editor state" },
-        { from: "Express API", to: "Sandbox", label: "Isolated execution" },
-      ],
-    },
-    challenges: [
-      {
-        title: "Keeping two editors in sync",
-        description:
-          "Character-level conflicts are inevitable when two people type in the same file. Using a CRDT (Yjs) instead of sending whole-document updates means concurrent edits merge deterministically and cursors stay accurate.",
-      },
-      {
-        title: "Running untrusted code safely",
-        description:
-          "Code from an interview is untrusted by definition. Execution is isolated at an external sandbox, and the API enforces limits on starts per minute, concurrent runs, execution time and source and input size before anything is sent.",
-      },
-      {
-        title: "Cleaning up abandoned sessions",
-        description:
-          "Interviews end without anyone clicking “end”. Session heartbeats plus a scheduled background job mark inactive rooms complete so dashboards stay accurate.",
-      },
-    ],
-    outcomes: [],
-    links: { github: "https://github.com/anantq2/CodeInterview", live: "https://codeinterview-anant.vercel.app" },
-    images: [
-      { src: "/projects/codeinterview/desktop.png", alt: "CodeInterview landing page with the headline “Code Together, Learn Together”", caption: "Landing page (live deployment)", width: 1440, height: 660 },
-      { src: "/projects/codeinterview/features.png", alt: "CodeInterview feature overview: video calls, live code editor, pair programming, sandboxed execution", caption: "Feature overview", width: 1440, height: 660 },
-      { src: "/projects/codeinterview/mobile.png", alt: "CodeInterview landing page on a mobile screen", caption: "Responsive layout on mobile", width: 780, height: 1688 },
-    ],
-    year: "2026",
-    featured: true,
-    caseStudy: true,
-    accent: "teal",
-    seo: {
-      title: "CodeInterview — Collaborative Coding Interview Platform",
-      description:
-        "Case study: a real-time coding interview platform with a shared Monaco editor, Yjs sync, video rooms, sandboxed execution and practice problems.",
-    },
-  },
-  {
-    slug: "prabhjastech",
-    title: "Prabhjas Tech",
-    tagline: "Technology consulting and digital services website",
-    kind: "website-review",
-    status: "live",
-    categories: ["business-websites"],
-    industries: ["professional-services"],
-    services: [],
-    technologies: [],
-    summary:
-      "A technology consultancy website presenting web and app development, automation and digital growth services with a filterable work showcase and consultation booking.",
-    overview:
-      "Prabhjas Tech presents digital product development and workflow automation services for startups and established businesses. The site covers websites, apps, AI integrations, analytics and cloud services, with project examples for visitors evaluating a technology partner.",
-    problem:
-      "Prospective clients need to identify which service fits their project and see examples of similar work before arranging a consultation.",
-    solution:
-      "Service cards explain the consultancy's offerings, category filters help visitors find relevant work, and a booking page provides a direct path to a discussion.",
-    features: ["Service directory", "Filterable project showcase", "Individual project write-ups", "Consultation booking"],
-    stack: [],
-    challenges: [],
-    outcomes: [],
-    links: { live: "https://prabhjastech.com/" },
-    images: [
-      { src: "/projects/prabhjastech/desktop.webp", alt: "Prabhjas Tech homepage with links to services and work", width: 1440, height: 900 },
-    ],
-    featured: false,
-    caseStudy: false,
-    accent: "blue",
-    seo: {
-      title: "Prabhjas Tech — Technology Consulting Website",
-      description: "A review of the Prabhjas Tech services website, its filterable work showcase and consultation booking.",
-    },
-  },
+
   {
     slug: "zafiroindio",
     title: "Zafiro Indio",
@@ -253,6 +140,86 @@ export const projects: Project[] = [
     seo: {
       title: "Traincape LMS — Online Learning Website",
       description: "A review of the public Traincape LMS homepage at the Cognify address, including course discovery and instructor pathways.",
+    },
+  },
+  {
+    slug: "codeinterview",
+    title: "CodeInterview",
+    tagline: "Real-time collaborative coding interview platform",
+    kind: "founder-project",
+    status: "live",
+    categories: ["web-applications", "saas-platforms"],
+    industries: ["education", "startups-saas"],
+    services: ["web-application-development", "saas-development", "api-development-integration"],
+    technologies: ["react", "javascript", "tailwind-css", "nodejs", "expressjs", "mongodb"],
+    summary:
+      "A full-stack platform for mock technical interviews and pair programming: a shared code editor, video rooms, chat, sandboxed code execution and solo practice problems.",
+    overview:
+      "CodeInterview lets two people work on the same code at the same time while they talk. A host opens a public room or shares an invite code for a private one; both participants edit together in a Monaco editor, run code in a hosted sandbox, and talk over video with chat, screen sharing and reactions. Between interviews, candidates can practise problems by difficulty, and hosts can review past sessions with saved code snapshots and execution history.",
+    problem:
+      "Remote technical interviews usually mean juggling three tools at once — a video call, a shared document that cannot run code, and a separate online compiler. Context gets lost between them, nothing is recorded in one place, and running untrusted code safely is not something an interview team should have to think about.",
+    solution:
+      "One application that combines the three. Editor state and collaborator cursors are synchronized with Yjs over WebSockets and persisted to MongoDB, so a session survives reconnects. Video, chat and screen sharing are delegated to Stream rather than rebuilt. Code never runs on the application server: the Express API forwards it to an isolated sandbox provider with per-user and per-process limits on starts, concurrency, runtime and payload size. Authentication is handled by Clerk, and background jobs (user lifecycle events, cleanup of inactive rooms) run through Inngest.",
+    features: [
+      "Public rooms and private rooms joined by invite code",
+      "Shared Monaco editor with live collaborator cursors (Yjs + WebSockets)",
+      "Video, chat, screen sharing and reactions",
+      "Sandboxed execution for JavaScript, Python, Java and C++ via API",
+      "Practice mode with problems by difficulty and output comparison",
+      "Session history with code snapshots and execution logs",
+      "Per-user and per-process execution rate limits",
+      "Automatic completion of inactive rooms via session heartbeats",
+    ],
+    stack: [
+      { label: "Frontend", items: ["React 19", "Vite", "Tailwind CSS", "daisyUI", "TanStack Query", "Axios"] },
+      { label: "Backend", items: ["Node.js", "Express 5", "MongoDB", "Mongoose"] },
+      { label: "Collaboration", items: ["Monaco Editor", "Yjs", "y-monaco", "WebSockets"] },
+      { label: "Services", items: ["Clerk (auth)", "Stream (video & chat)", "OnlineCompiler.io (sandbox)", "Inngest (jobs)"] },
+    ],
+    architecture: {
+      description:
+        "The browser talks to three back ends: the Express REST API for sessions and execution, a Yjs WebSocket server for shared editor state (both in the same Node process), and Stream for media. MongoDB stores users, sessions and the collaborative document; execution is delegated to an external sandbox.",
+      flow: [
+        { from: "Browser", to: "Express API", label: "REST" },
+        { from: "Browser", to: "Yjs server", label: "Shared code & cursors" },
+        { from: "Browser", to: "Stream", label: "Video & chat" },
+        { from: "Express API", to: "MongoDB", label: "Sessions & users" },
+        { from: "Yjs server", to: "MongoDB", label: "Editor state" },
+        { from: "Express API", to: "Sandbox", label: "Isolated execution" },
+      ],
+    },
+    challenges: [
+      {
+        title: "Keeping two editors in sync",
+        description:
+          "Character-level conflicts are inevitable when two people type in the same file. Using a CRDT (Yjs) instead of sending whole-document updates means concurrent edits merge deterministically and cursors stay accurate.",
+      },
+      {
+        title: "Running untrusted code safely",
+        description:
+          "Code from an interview is untrusted by definition. Execution is isolated at an external sandbox, and the API enforces limits on starts per minute, concurrent runs, execution time and source and input size before anything is sent.",
+      },
+      {
+        title: "Cleaning up abandoned sessions",
+        description:
+          "Interviews end without anyone clicking “end”. Session heartbeats plus a scheduled background job mark inactive rooms complete so dashboards stay accurate.",
+      },
+    ],
+    outcomes: [],
+    links: { github: "https://github.com/anantq2/CodeInterview", live: "https://codeinterview-anant.vercel.app" },
+    images: [
+      { src: "/projects/codeinterview/desktop.png", alt: "CodeInterview landing page with the headline “Code Together, Learn Together”", caption: "Landing page (live deployment)", width: 1440, height: 660 },
+      { src: "/projects/codeinterview/features.png", alt: "CodeInterview feature overview: video calls, live code editor, pair programming, sandboxed execution", caption: "Feature overview", width: 1440, height: 660 },
+      { src: "/projects/codeinterview/mobile.png", alt: "CodeInterview landing page on a mobile screen", caption: "Responsive layout on mobile", width: 780, height: 1688 },
+    ],
+    year: "2026",
+    featured: true,
+    caseStudy: true,
+    accent: "teal",
+    seo: {
+      title: "CodeInterview — Collaborative Coding Interview Platform",
+      description:
+        "Case study: a real-time coding interview platform with a shared Monaco editor, Yjs sync, video rooms, sandboxed execution and practice problems.",
     },
   },
   {
