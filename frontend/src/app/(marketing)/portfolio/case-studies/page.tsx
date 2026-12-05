@@ -27,7 +27,7 @@ export default async function CaseStudiesPage() {
         }
         lead="Problem, solution, architecture, challenges and stack — for every project with a full write-up."
       />
-      <PortfolioListing projects={projects} active="case-studies" />
+      <PortfolioListing projects={projects} />
       <FinalCta />
     </>
   );

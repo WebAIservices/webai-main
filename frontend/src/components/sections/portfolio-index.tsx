@@ -6,36 +6,6 @@ import { ProjectKindBadge } from "@/components/marketing/project-labels";
 import { conceptProjects } from "@/content/projects";
 import { projectCategories } from "@agency/shared/content/taxonomy";
 import type { Project } from "@/types/content";
-import { cn } from "@/lib/utils";
-
-type Filter = "all" | "case-studies" | Project["categories"][number];
-
-export function PortfolioFilters({ active }: { active: Filter }) {
-  const items: { key: Filter; label: string; href: string }[] = [
-    { key: "all", label: "All projects", href: "/portfolio" },
-    ...projectCategories.map((c) => ({ key: c.slug as Filter, label: c.title, href: `/portfolio/category/${c.slug}` })),
-    { key: "case-studies", label: "Case studies", href: "/portfolio/case-studies" },
-  ];
-  return (
-    <nav aria-label="Portfolio categories" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-      {items.map((item) => (
-        <Link
-          key={item.key}
-          href={item.href}
-          aria-current={active === item.key ? "page" : undefined}
-          className={cn(
-            "inline-flex h-9 shrink-0 items-center rounded-full border px-4 text-[0.85rem] font-medium transition-colors",
-            active === item.key
-              ? "border-foreground bg-foreground text-background"
-              : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground",
-          )}
-        >
-          {item.label}
-        </Link>
-      ))}
-    </nav>
-  );
-}
 
 export function ProjectGrid({ projects }: { projects: Project[] }) {
   if (projects.length === 0) {
@@ -77,15 +47,12 @@ export function ProjectGrid({ projects }: { projects: Project[] }) {
   );
 }
 
-export function PortfolioListing({ projects, active }: { projects: Project[]; active: Filter }) {
+export function PortfolioListing({ projects }: { projects: Project[] }) {
   return (
     <>
       <Section size="sm">
         <Container>
-          <PortfolioFilters active={active} />
-          <div className="mt-12">
-            <ProjectGrid projects={projects} />
-          </div>
+          <ProjectGrid projects={projects} />
         </Container>
       </Section>
       <Section tone="soft" size="sm">

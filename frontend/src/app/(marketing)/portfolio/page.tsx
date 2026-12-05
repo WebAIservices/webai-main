@@ -27,7 +27,7 @@ export default async function PortfolioPage() {
         lead="Explore founder-built software with public source code and reviews of live websites. Each entry is labelled by project type."
         actions={<CtaLink href="/get-quote">Start a project</CtaLink>}
       />
-      <PortfolioListing projects={projects} active="all" />
+      <PortfolioListing projects={projects} />
       <FinalCta />
     </>
   );

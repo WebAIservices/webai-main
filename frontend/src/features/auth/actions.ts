@@ -4,8 +4,10 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { absoluteUrl } from "@agency/shared/config/site";
+import { getSupabaseAuthConfig } from "@agency/shared/config/supabase";
 import { authMode, DEMO_COOKIE, demoMembers } from "@/lib/auth/session";
 import { apiRateLimit } from "@/lib/api/server";
+import { reportPasswordSignIn } from "@/lib/supabase/auth-diagnostics";
 import { getServerClient } from "@/lib/supabase/server";
 
 export interface AuthFormState {
@@ -30,17 +32,18 @@ const credentials = z.object({
 });
 
 export async function signIn(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
-  if (authMode() !== "supabase") return { error: "Sign-in is not configured." };
+  const config = getSupabaseAuthConfig();
+  if (!config) return { error: "Sign-in is not configured." };
   const limit = await apiRateLimit("login", await clientIp(), { windowSeconds: 900, max: 10 });
   if (!limit.allowed) return { error: "Too many attempts. Please wait 15 minutes and try again." };
 
   const parsed = credentials.safeParse({ email: formData.get("email"), password: formData.get("password") });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check your details." };
 
-  const supabase = await getServerClient();
+  const supabase = await getServerClient(config);
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
-  // One generic message: never reveal whether an account exists.
-  if (error) return { error: "Email or password is incorrect." };
+  const message = reportPasswordSignIn(config, error);
+  if (message) return { error: message };
   redirect(safeNext(formData.get("next")));
 }
 

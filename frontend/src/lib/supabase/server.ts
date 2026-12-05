@@ -1,15 +1,17 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
+import { getSupabaseAuthConfig } from "@agency/shared/config/supabase";
 import type { Database } from "@agency/shared/types/database";
 
 /**
  * Per-request client acting as the signed-in user. Every query runs through
  * Postgres Row Level Security with that user's identity.
  */
-export async function getServerClient() {
+export async function getServerClient(config = getSupabaseAuthConfig()) {
+  if (!config) throw new Error("Supabase authentication is not configured.");
   const cookieStore = await cookies();
-  return createServerClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+  return createServerClient<Database>(config.url, config.publishableKey, {
     cookies: {
       getAll() {
         return cookieStore.getAll();

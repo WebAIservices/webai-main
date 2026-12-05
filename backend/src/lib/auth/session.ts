@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { getSupabaseAuthConfig } from "@agency/shared/config/supabase";
 import { authMode, DEMO_HEADER, demoMembers, type Member } from "@agency/shared/lib/auth/members";
 import { can, type Permission } from "@agency/shared/lib/auth/permissions";
 import { ForbiddenError, UnauthenticatedError } from "@agency/shared/lib/errors";
@@ -23,11 +24,10 @@ async function resolve(req: Request): Promise<RequestAuth> {
     const id = req.headers[DEMO_HEADER];
     return { member: demoMembers.find((m) => m.id === id) ?? null, client: null };
   }
-  if (mode !== "supabase") return { member: null, client: null };
-
+  const config = getSupabaseAuthConfig();
   const token = bearer(req);
-  if (!token) return { member: null, client: null };
-  const client = createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+  if (!config || !token) return { member: null, client: null };
+  const client = createClient<Database>(config.url, config.publishableKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: { headers: { Authorization: `Bearer ${token}` } },
   });

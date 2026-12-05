@@ -54,7 +54,7 @@ async function PortfolioCategoryPageContent({ params }: { params: PageProps<"/po
         title={category.title}
         lead={`${projects.length} published ${projects.length === 1 ? "project" : "projects"} in this category.`}
       />
-      <PortfolioListing projects={projects} active={category.slug} />
+      <PortfolioListing projects={projects} />
       <FinalCta />
     </>
   );

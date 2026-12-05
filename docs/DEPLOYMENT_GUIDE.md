@@ -101,6 +101,52 @@ If the serial build or the one-worker startup still hits the shared container li
 
 Run `npm run build` followed by `npm run test:hosting`. The smoke test starts the actual combined entry point on a local port, without live credentials, and checks the frontend, auth callbacks, Next.js API routing and Express guards. The same entry point can be started locally with `npm run start:hosting`. Use `node --enable-source-maps frontend/production-server.mjs` in Enhance to start Node directly.
 
+### CRM sign-in and publishable key rotation
+
+The CRM login action, Next.js session proxy and Express token verification read Supabase authentication settings from the worker at runtime. The worker's `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` take precedence over the legacy `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` names. Keep the same project and public values in the build file for browser configuration. Older builds could freeze the value in the Server Action during `next build`, so a worker restart alone could leave an older action using a revoked key. [Next.js environment variables](https://nextjs.org/docs/app/guides/environment-variables)
+
+1. In the website home folder, update `webaiservices-build.env` with the Supabase project URL and the publishable key that passed the direct REST check. Use UTF-8 with LF line endings for the shell-sourced file. The template above uses shell quotes.
+2. In **Advanced → Worker processes → active port-3000 worker → Environment Variables**, set the same URL and key. Paste plain values into the panel fields. Set `CRM_AUTH_DIAGNOSTICS=1` temporarily to log successful password sign-ins. Failed password sign-ins already log a safe result. The existing startup command and GitHub build command above apply.
+3. Deploy the approved revision in **Websites → webaiservices.com → GitHub**. Verify the latest successful deployment is that revision and both build steps completed. Confirm the active worker loaded the release from `deploys/current`. Restart it if it has yet to pick up the release or the runtime settings.
+4. Open `https://webaiservices.com/login` in a private browser window and sign in once. In **View logs**, find `[crm-auth] password_sign_in_succeeded` or `password_sign_in_failed`. Compare `projectHost` and the 12-character `keyFingerprint` with the tested project and key. A failure also includes the provider's HTTP status, recognized error code, and a sanitized message. A missing provider code appears as `null`. Turn off `CRM_AUTH_DIAGNOSTICS` after verification.
+
+To print only fingerprints, run the following from the website's SSH shell. It compares the key in the build environment file with opaque publishable keys found in the currently deployed server chunks. The source file should contain the known-good key before the comparison. The fingerprint in the worker's login log identifies the exact key the SDK used.
+
+```sh
+cd "$HOME/deploys/current"
+node - <<'NODE'
+const fs = require("node:fs");
+const path = require("node:path");
+const { parseEnv } = require("node:util");
+const { createHash } = require("node:crypto");
+const fingerprint = (value) => createHash("sha256").update(value).digest("hex").slice(0, 12);
+const key = parseEnv(fs.readFileSync(path.join(process.env.HOME, "webaiservices-build.env"), "utf8"))
+  .NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+const serverDir = "frontend/.next/server";
+const fingerprints = new Set();
+for (const file of fs.readdirSync(serverDir, { recursive: true })) {
+  if (!file.endsWith(".js")) continue;
+  for (const [value] of fs.readFileSync(path.join(serverDir, file), "utf8").matchAll(/\bsb_publishable_[A-Za-z0-9_-]{20,100}\b/g)) {
+    fingerprints.add(fingerprint(value));
+  }
+}
+console.log("Build ID", fs.readFileSync("frontend/.next/BUILD_ID", "utf8").trim());
+console.log("Configured build key fingerprint", key ? fingerprint(key) : "missing");
+console.log("Fingerprints in deployed server chunks", [...fingerprints]);
+NODE
+```
+
+After sign-in, **Dashboard → Settings → Your account** should show **Admin** for the administrator. If password sign-in succeeds and the dashboard denies access, check the profile attached to the current Supabase Auth user ID with this read-only query in the Supabase SQL Editor. A deleted and recreated user has a new ID. The CRM requires an active profile with a role on that ID.
+
+```sql
+select u.id as auth_user_id, p.id as profile_id, p.role, p.is_active
+from auth.users as u
+left join public.profiles as p on p.id = u.id
+where lower(u.email) = lower('YOUR_CRM_EMAIL');
+```
+
+The expected admin row has matching IDs, `role = 'admin'`, and `is_active = true`.
+
 References: [Enhance GitHub deployment and release behavior](https://enhance.com/docs/github-deploy/github-deploy-on-enhance), [Enhance workers](https://enhance.com/docs/website-tools/worker-processes), [Next.js custom servers](https://nextjs.org/docs/app/guides/custom-server).
 
 ## 1. Supabase

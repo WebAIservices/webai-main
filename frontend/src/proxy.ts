@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { getSupabaseAuthConfig } from "@agency/shared/config/supabase";
 import { blogCategories, industryIndex, projectCategories, serviceIndex, technologyIndex } from "@agency/shared/content/taxonomy";
 
 /**
@@ -30,11 +31,10 @@ export async function proxy(request: NextRequest) {
     return NextResponse.rewrite(new URL("/__not-found", request.url), { status: 404 });
   }
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const config = getSupabaseAuthConfig();
   const isDashboard = request.nextUrl.pathname.startsWith("/dashboard");
 
-  if (!url || !key) {
+  if (!config) {
     // Without Supabase only the development demo mode can sign in; in
     // production the dashboard is closed.
     if (isDashboard && process.env.NODE_ENV === "production") {
@@ -44,7 +44,7 @@ export async function proxy(request: NextRequest) {
   }
 
   let response = NextResponse.next({ request });
-  const supabase = createServerClient(url, key, {
+  const supabase = createServerClient(config.url, config.publishableKey, {
     cookies: {
       getAll() {
         return request.cookies.getAll();
