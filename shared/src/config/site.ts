@@ -19,9 +19,9 @@ export interface TeamMemberConfig {
   slug: string;
   name: string;
   role: string;
-  focus: string;
-  bio: string;
-  responsibilities: string[];
+  focus?: string;
+  bio?: string;
+  responsibilities?: string[];
   /** Path under /public or an absolute URL. Leave undefined to show a monogram. */
   image?: string;
   linkedin?: string;
@@ -119,6 +119,8 @@ export const siteConfig = {
         "Content management and administration",
       ],
     },
+    { slug: "vinay-anand", name: "Vinay Anand", role: "Founder" },
+    { slug: "saksham", name: "Saksham", role: "Co-founder" },
   ] satisfies TeamMemberConfig[],
   seo: {
     titleTemplate: `%s · ${brandName}`,

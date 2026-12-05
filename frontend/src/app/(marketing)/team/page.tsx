@@ -19,7 +19,7 @@ export default function TeamPage() {
         eyebrow="Our team"
         title={
           <>
-            Three founders, <span className="text-muted-foreground">three clear responsibilities.</span>
+            Meet the people <span className="text-muted-foreground">behind {siteConfig.name}.</span>
           </>
         }
         lead="Engineering, client partnerships and operations each have an owner. You always know who is accountable for what."

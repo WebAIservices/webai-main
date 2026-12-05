@@ -24,7 +24,7 @@ export default function AboutPage() {
             A small studio, <span className="text-muted-foreground">built to be a long-term technology partner.</span>
           </>
         }
-        lead={`${siteConfig.name} was founded by three people with complementary roles — engineering, client partnerships and operations — so that every client works directly with the people responsible for the outcome.`}
+        lead={`${siteConfig.name} is a founder-led studio. We bring together engineering, client partnerships and operations so you can work directly with the people responsible for your project.`}
         actions={<CtaLink href="/get-quote">Talk to the founders</CtaLink>}
       />
 

@@ -98,7 +98,7 @@ export const companyMenu: NavMenu = {
       title: "Company",
       links: [
         { label: "About Us", href: "/about", description: "Who we are and how we work" },
-        { label: "Our Team", href: "/team", description: "The three founders behind the studio" },
+        { label: "Our Team", href: "/team", description: "Meet the founders behind the studio" },
         { label: "Mission & Vision", href: "/mission-and-vision", description: "What we are building towards" },
         { label: "Our Methodology", href: "/methodology", description: "Seven phases from discovery to support" },
         { label: "Why Choose Us", href: "/why-choose-us", description: "What you can hold us to" },

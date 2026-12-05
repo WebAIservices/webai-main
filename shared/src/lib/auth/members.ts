@@ -1,5 +1,4 @@
 import { features } from "@agency/shared/config/features";
-import { siteConfig } from "@agency/shared/config/site";
 import type { AppRole } from "@agency/shared/types/database";
 
 export interface Member {
@@ -26,10 +25,9 @@ export const DEMO_COOKIE = "demo_member";
 /** Header the web app uses to pass the demo identity to the API in development. */
 export const DEMO_HEADER = "x-demo-member";
 
-/** Development-only demo identities, matching the three founders' roles. */
-export const demoMembers: Member[] = siteConfig.team.map((m, i) => ({
-  id: `00000000-0000-4000-8000-00000000000${i + 1}`,
-  email: `${m.slug}@demo.local`,
-  fullName: m.name,
-  role: (["admin", "sales", "operations"] as const)[i] ?? "operations",
-}));
+/** Development-only demo identities, independent of the public team roster. */
+export const demoMembers: Member[] = [
+  { id: "00000000-0000-4000-8000-000000000001", email: "anant@demo.local", fullName: "Anant", role: "admin" },
+  { id: "00000000-0000-4000-8000-000000000002", email: "utkarsh@demo.local", fullName: "Utkarsh", role: "sales" },
+  { id: "00000000-0000-4000-8000-000000000003", email: "shubham@demo.local", fullName: "Shubham", role: "operations" },
+];

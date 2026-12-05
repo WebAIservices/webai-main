@@ -4,6 +4,7 @@ import type { TeamMemberConfig } from "@agency/shared/config/site";
 
 /** Configurable portrait; falls back to a monogram tile when no photo is set. */
 export function TeamCard({ member, detailed = false }: { member: TeamMemberConfig; detailed?: boolean }) {
+  const { responsibilities = [] } = member;
   return (
     <article className="flex flex-col">
       <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-border bg-paper-soft">
@@ -19,10 +20,10 @@ export function TeamCard({ member, detailed = false }: { member: TeamMemberConfi
       </div>
       <h3 className="type-h3 mt-6">{member.name}</h3>
       <p className="mt-1 font-mono text-[0.75rem] tracking-wide text-brand uppercase">{member.role}</p>
-      <p className="mt-4 leading-relaxed text-muted-foreground">{member.bio}</p>
-      {detailed && (
+      {member.bio && <p className="mt-4 leading-relaxed text-muted-foreground">{member.bio}</p>}
+      {detailed && responsibilities.length > 0 && (
         <ul className="mt-6 space-y-2 border-t border-border pt-6">
-          {member.responsibilities.map((r) => (
+          {responsibilities.map((r) => (
             <li key={r} className="flex gap-3 text-[0.925rem]">
               <span aria-hidden="true" className="mt-[0.55em] size-1.5 shrink-0 rounded-[1px] bg-brand" />
               {r}
