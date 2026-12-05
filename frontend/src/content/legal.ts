@@ -26,8 +26,7 @@ ${brand} is the controller of the personal data described in this policy. You ca
 
 ### Information you give us
 
-- **Quote and project enquiries:** your name, business email, company, phone number, country, website address, the services you are interested in, budget range, timeline, project description and preferred contact method.
-- **Contact form messages:** your name, email, company (optional), enquiry category and message.
+- **Enquiries:** your name, email address and message, plus your phone number and company name if you provide them.
 - **Newsletter sign-ups:** your email address and the date you subscribed.
 - **Job applications:** your name, email, phone number (optional), links you share such as a portfolio or LinkedIn profile, your cover note and any CV you upload.
 
@@ -59,7 +58,6 @@ We use the following service providers, who process data on our behalf under con
 - **Sanity** — content management for the website (it does not store your form submissions).
 - **Sentry** — error monitoring.
 - **Google** — Google Analytics, only if you consent.
-- **A meeting scheduler such as Calendly** — only if you choose to book a call; the scheduler loads only when you ask for it and its own privacy policy applies.
 
 We may also disclose data where required by law or to protect our legal rights.
 
@@ -173,10 +171,6 @@ These are needed for the website to work and cannot be switched off. They do not
 ### Analytics (only with your consent)
 
 If you accept analytics cookies, we load Google Analytics, which sets cookies such as \`_ga\` to distinguish visitors and understand how the website is used. These cookies are not set unless you opt in.
-
-### Third-party embeds
-
-If you choose to book a call, an embedded scheduler such as Calendly loads and may set its own cookies. The scheduler only loads after you ask for it.
 
 ## Managing your choices
 

@@ -239,4 +239,34 @@ describe("service-role functions", () => {
     }
     expect(results).toEqual([true, true, true, false]);
   });
+
+  it("stores a simplified enquiry and links it to the existing CRM lead", async () => {
+    const email = "simplified@example.test";
+    const { rows: [lead] } = await db.query<{ id: string }>(
+      "insert into public.leads (full_name, email) values ('Existing buyer', $1) returning id", [email],
+    );
+    const payload = JSON.stringify({
+      type: "quote", full_name: "Jane Buyer", email, message: "A website refresh.",
+    });
+    const saved = await asService(db, async (tx) =>
+      (await tx.query<{ r: { enquiry_id: string; lead_id: string; lead_created: boolean } }>(
+        "select public.create_enquiry_with_lead($1) as r", [payload],
+      )).rows[0]!.r,
+    );
+    const { rows: [enquiry] } = await db.query(
+      "select type, message, phone, company, services, budget, timeline, privacy_accepted_at, lead_id from public.enquiries where id = $1",
+      [saved.enquiry_id],
+    );
+    expect(saved.lead_created).toBe(false);
+    expect(saved.lead_id).toBe(lead!.id);
+    expect(enquiry).toEqual({
+      type: "quote", message: "A website refresh.", phone: null, company: null, services: [],
+      budget: null, timeline: null, privacy_accepted_at: null, lead_id: saved.lead_id,
+    });
+    const { rows } = await db.query(
+      "select type from public.lead_activities where lead_id = $1 and details ->> 'enquiry_id' = $2",
+      [saved.lead_id, saved.enquiry_id],
+    );
+    expect(rows).toEqual([{ type: "enquiry_received" }]);
+  });
 });

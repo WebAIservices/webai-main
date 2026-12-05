@@ -197,7 +197,7 @@ export const faqs: ScopedFaq[] = [
     scope: "contact",
     question: "What happens after I send a message?",
     answer:
-      "A founder reads every enquiry. We reply within one business day — usually with a few clarifying questions or a link to book a short call.",
+      "A founder reads every enquiry. We reply within one business day, usually with a few clarifying questions or an offer to arrange a short call.",
   },
   {
     scope: "contact",
@@ -213,13 +213,13 @@ export const faqs: ScopedFaq[] = [
     scope: "quote",
     question: "What do I need to prepare for a quote?",
     answer:
-      "A description of the problem, who will use the product, any examples you like, and your timeline and budget range. Documents, wireframes or an existing product help, but none are required.",
+      "A short description of what you'd like to build or improve is enough to get started. You can share examples, a timeline or a budget if you have them.",
   },
   {
     scope: "quote",
     question: "What if I am not sure about my budget?",
     answer:
-      "Choose “Not sure yet”. We will suggest options at different budgets so you can decide what to build first.",
+      "Share what you want to achieve. We can suggest options at different budgets so you can decide what to build first.",
   },
 ];
 

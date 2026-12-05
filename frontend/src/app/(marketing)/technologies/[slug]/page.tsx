@@ -54,7 +54,7 @@ async function TechnologyPageContent({ params }: { params: PageProps<"/technolog
         lead={tech.hero.intro}
         actions={
           <>
-            <CtaLink href="/contact">Book a consultation</CtaLink>
+            <CtaLink href="/get-quote">Request a consultation</CtaLink>
             <CtaLink href="/get-quote" variant="outline">
               Get a quote
             </CtaLink>

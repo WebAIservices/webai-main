@@ -104,7 +104,6 @@ export const companyMenu: NavMenu = {
         { label: "Why Choose Us", href: "/why-choose-us", description: "What you can hold us to" },
         { label: "Engagement Models", href: "/engagement-models", description: "Fixed price, T&M or a dedicated team" },
         { label: "Careers", href: "/careers", description: "Open roles and how we hire" },
-        { label: "Contact Us", href: "/contact", description: "Talk to the people who will build it" },
       ],
     },
   ],
@@ -144,7 +143,6 @@ export const footerNavigation = {
     { label: "Portfolio", href: "/portfolio" },
     { label: "Blog", href: "/blog" },
     { label: "Careers", href: "/careers" },
-    { label: "Contact", href: "/contact" },
   ],
   legal: [
     { label: "Privacy Policy", href: "/legal/privacy-policy" },

@@ -7,7 +7,7 @@
 A production-ready platform for a software development studio:
 
 - **Public website** — home, 20 service pages, 34 technology pages, 14 industry pages, portfolio and case studies,
-  blog, company pages, careers, contact, a multi-step quote form, legal pages.
+  blog, company pages, careers, a single-step enquiry form, legal pages.
 - **CMS** — Sanity Studio embedded at `/studio`, with structured schemas for every content type. Without Sanity
   credentials the site renders the typed local content in `frontend/src/content/`, which is also what the seed script imports.
 - **Backend API** (`backend`) — Express 5 + TypeScript REST API under `/v1`, Supabase Postgres with Row Level

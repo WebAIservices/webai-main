@@ -150,7 +150,7 @@ async function BlogPostPageContent({ params }: { params: PageProps<"/blog/[slug]
               <p className="font-heading text-[1.15rem] font-medium">Planning something similar?</p>
               <p className="mt-2 text-muted-foreground">
                 We are happy to give a second opinion on scope, architecture or budget — no obligation.{" "}
-                <Link href="/contact" className="link-underline text-foreground">
+                <Link href="/get-quote" className="link-underline text-foreground">
                   Get in touch
                 </Link>
                 .

@@ -5,7 +5,7 @@ import { Logo } from "@/components/brand/logo";
 import { NewsletterForm } from "@/components/forms/newsletter-form";
 import { SocialIcon } from "@/components/icons";
 import { features } from "@agency/shared/config/features";
-import { footerNavigation } from "@/config/navigation";
+import { footerNavigation, quoteCta } from "@/config/navigation";
 import { siteConfig } from "@agency/shared/config/site";
 
 async function CopyrightYear() {
@@ -85,13 +85,8 @@ export function SiteFooter() {
               <p className="type-eyebrow mb-5 text-white/55">Start a project</p>
               <ul className="space-y-2.5">
                 <li>
-                  <Link href="/get-quote" className="text-[0.9rem] text-white/70 hover:text-white">
-                    Get a quote
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/contact" className="text-[0.9rem] text-white/70 hover:text-white">
-                    {contact.schedulingUrl ? "Book a call" : "Contact us"}
+                  <Link href={quoteCta.href} className="text-[0.9rem] text-white/70 hover:text-white">
+                    {quoteCta.label}
                   </Link>
                 </li>
                 <li>

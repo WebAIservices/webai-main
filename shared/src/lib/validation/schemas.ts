@@ -78,39 +78,45 @@ export const contactSchema = z.object({
   sourcePage: trimmed(300).optional(),
   ...antiSpam,
 });
-export type ContactInput = z.input<typeof contactSchema>;
 
-export const quoteContactStep = z.object({
+const quoteContext = {
+  sourcePage: trimmed(300).optional(),
+  utm: z.record(z.string().max(40), z.string().max(200)).optional(),
+  ...antiSpam,
+};
+
+const enquiryPhoneError = "Enter a valid phone number, including the country code.";
+const enquiryPhoneSchema = z.string().trim().max(32, enquiryPhoneError).refine(
+  (value) => !value || (/^\+?[0-9 ().\u00a0\u202f-]+$/.test(value) && value.replace(/\D/g, "").length >= 6),
+  enquiryPhoneError,
+);
+
+export const enquirySchema = z.object({
+  fullName: requiredText("Your name", 120),
+  email: emailSchema,
+  phone: enquiryPhoneSchema.optional(),
+  company: trimmed(160).optional(),
+  message: requiredText("A message", 5000),
+  ...quoteContext,
+});
+export type EnquiryInput = z.input<typeof enquirySchema>;
+
+/** Supports clients that still submit the original quote payload. */
+export const legacyQuoteSchema = z.object({
   fullName: requiredText("Your name", 120),
   email: emailSchema,
   company: trimmed(160).optional().default(""),
   phone: phoneSchema.optional().default(""),
   country: requiredText("Country", 80),
   websiteUrl: urlSchema.optional().default(""),
-});
-
-export const quoteProjectStep = z.object({
   services: z.array(z.enum(serviceSlugs)).min(1, "Choose at least one service.").max(20),
   budget: z.enum(values(budgetOptions), { message: "Choose a budget range." }),
   timeline: z.enum(values(timelineOptions), { message: "Choose a timeline." }),
-});
-
-export const quoteDetailsStep = z.object({
   description: requiredText("A project description", 8000).min(30, "Please describe the project in a few sentences (30+ characters)."),
   preferredContact: z.enum(values(contactMethodOptions), { message: "Choose how we should contact you." }),
   privacyAccepted: z.literal(true, { message: "Please accept the privacy policy." }),
+  ...quoteContext,
 });
-
-export const quoteSchema = quoteContactStep
-  .extend(quoteProjectStep.shape)
-  .extend(quoteDetailsStep.shape)
-  .extend({
-    sourcePage: trimmed(300).optional(),
-    utm: z.record(z.string().max(40), z.string().max(200)).optional(),
-    ...antiSpam,
-  });
-export type QuoteInput = z.input<typeof quoteSchema>;
-export type QuoteData = z.output<typeof quoteSchema>;
 
 export const newsletterSchema = z.object({
   email: emailSchema,

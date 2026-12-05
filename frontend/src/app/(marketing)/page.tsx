@@ -126,7 +126,7 @@ export default async function HomePage() {
         index="10"
         aside={
           <p className="leading-relaxed">
-            Something else on your mind? <ArrowLink href="/contact">Ask us directly</ArrowLink>
+            Something else on your mind? <ArrowLink href="/get-quote">Ask us directly</ArrowLink>
           </p>
         }
       />

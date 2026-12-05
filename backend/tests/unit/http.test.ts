@@ -136,6 +136,69 @@ describe("public forms", () => {
     expect(res.body.error.code).toBe("spam_check_failed");
   });
 
+  it("returns field errors for an invalid enquiry", async () => {
+    const res = await request(app).post("/v1/quote").send({ fullName: " ", email: "invalid", message: " " });
+    expect(res.status).toBe(422);
+    expect(res.body.error.fields).toMatchObject({
+      fullName: "Your name is required.",
+      email: "Enter a valid email address.",
+      message: "A message is required.",
+    });
+  });
+
+  it("persists concurrent short enquiries and links them to one CRM lead without email credentials", async () => {
+    const email = "enquiry@example.test";
+    const contactDetails = { fullName: "  Ana García  ", email };
+    const submissions = await Promise.all([
+      request(app).post("/v1/quote").send({ ...contactDetails, message: " A new app. " }),
+      request(app).post("/v1/quote").send({ ...contactDetails, phone: "+44 20 7946 0000", company: "Example", message: "An update." }),
+    ]);
+    for (const res of submissions) {
+      expect(res.status).toBe(201);
+      expect(res.body.data).toMatchObject({ reference: expect.stringMatching(/^[A-F0-9]{8}$/), mode: "development" });
+    }
+
+    await expect.poll(async () => {
+      const res = await request(app).get("/v1/enquiries").query({ type: "quote", q: email }).set(as(sales));
+      return res.body.data.enquiries;
+    }).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        full_name: "Ana García", message: "A new app.", company: null, phone: null, services: [],
+        source_page: "/get-quote", privacy_accepted_at: null,
+        confirmation_email_status: "skipped", notification_email_status: "skipped",
+      }),
+      expect.objectContaining({
+        full_name: "Ana García", message: "An update.", company: "Example", phone: "+44 20 7946 0000",
+        confirmation_email_status: "skipped", notification_email_status: "skipped",
+      }),
+    ]));
+
+    const res = await request(app).get("/v1/enquiries").query({ type: "quote", q: email }).set(as(sales));
+    const [first, second] = res.body.data.enquiries;
+    expect(first.lead_id).toMatch(/^[a-f0-9-]{36}$/);
+    expect(first.lead_id).toBe(second.lead_id);
+  });
+
+  it("still accepts the legacy quote payload", async () => {
+    const res = await request(app).post("/v1/quote").send({
+      fullName: "Legacy Buyer",
+      email: "legacy@example.test",
+      country: "United Kingdom",
+      services: ["web-application-development"],
+      budget: "5k-10k",
+      timeline: "1-3-months",
+      description: "We would like a portal for customer enquiries.",
+      preferredContact: "email",
+      privacyAccepted: true,
+    });
+    expect(res.status).toBe(201);
+  });
+
+  it("still accepts the legacy contact payload", async () => {
+    const res = await request(app).post("/v1/contact").send(contact);
+    expect(res.status).toBe(201);
+  });
+
   it("requires a JSON body", async () => {
     const res = await request(app).post("/v1/newsletter").set("Content-Type", "text/plain").send("hello");
     expect(res.status).toBe(400);

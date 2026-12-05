@@ -12,7 +12,7 @@
 | XSS | React escaping; JSON-LD serialised with `<` escaped; Portable Text links restricted to http(s)/mailto/relative; all user values HTML-escaped in emails. |
 | CSRF / CORS | Server actions (built-in origin check); cookies are `SameSite=Lax`. The API uses bearer tokens, not cookies, and allows browser origins only from `WEB_ORIGIN`. `/internal/*` requires `INTERNAL_API_KEY` (constant-time compare). |
 | Spam / abuse | Turnstile, honeypot, minimum completion time, Postgres rate limits per hashed IP (contact 6/h, quote 5/h, newsletter 5/h, careers 4/h, login 10/15 min, password reset 5/h). |
-| Privacy | IPs stored only as salted SHA-256 hashes; analytics only after consent; Sentry collects no cookies, headers, bodies or user info; third-party scheduler loads only on click. |
+| Privacy | IPs stored only as salted SHA-256 hashes; analytics only after consent; Sentry collects no cookies, headers, bodies or user info. |
 | File uploads | None from the public: job applications submit a CV link. |
 | Open redirects | Post-login redirects only to `/dashboard…`; auth callbacks only to relative paths. |
 | Audit logging | Triggers record changes to leads, clients, payments, proposals, profile roles and invitations in `audit_logs` (admin-read-only, append-only even for the service role). |

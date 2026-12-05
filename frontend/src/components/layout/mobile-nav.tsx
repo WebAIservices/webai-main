@@ -93,7 +93,7 @@ export function MobileNav() {
             ))}
           </Accordion.Root>
           <ul>
-            {[...primaryLinks, { label: "Contact", href: "/contact" }].map((link) => (
+            {primaryLinks.map((link) => (
               <li key={link.href} className="border-b border-border">
                 <SheetClose asChild>
                   <Link href={link.href} className="flex min-h-12 items-center text-[1.05rem] font-medium">

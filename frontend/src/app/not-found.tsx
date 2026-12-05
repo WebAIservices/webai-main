@@ -22,8 +22,8 @@ export default function NotFound() {
           <CtaLink href="/services" variant="outline">
             Browse services
           </CtaLink>
-          <CtaLink href="/contact" variant="ghost">
-            Contact us
+          <CtaLink href="/get-quote" variant="ghost">
+            Get a Quote
           </CtaLink>
         </div>
       </div>

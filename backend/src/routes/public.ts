@@ -7,18 +7,20 @@ import {
   careerApplicationSchema,
   contactMethodOptions,
   contactSchema,
+  enquirySchema,
   inquiryCategoryOptions,
   labelFor,
+  legacyQuoteSchema,
   newsletterSchema,
-  quoteSchema,
   timelineOptions,
 } from "@agency/shared/lib/validation/schemas";
-import { StorageUnavailableError, submitEnquiry } from "@/features/enquiries/service";
+import { StorageUnavailableError, submitEnquiry, type EnquiryPayload } from "@/features/enquiries/service";
 import { route } from "@/lib/api/handler";
 import { guardPublicForm } from "@/lib/api/public-form";
 import { errors, ok } from "@/lib/api/response";
 import { isJobOpen } from "@/lib/content/jobs";
 import { appendDevRecord, readDevRecords } from "@/lib/dev-store";
+import type { EnquiryEmailData } from "@/lib/email/templates";
 import { getAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -35,94 +37,85 @@ function unavailableMessage() {
     : "We could not send your enquiry just now. Please try again in a few minutes.";
 }
 
+async function savePublicEnquiry(
+  guard: { ipHash: string; userAgent: string },
+  email: EnquiryEmailData,
+  details: Pick<EnquiryPayload, "inquiry_category" | "country" | "website_url" | "services" | "budget" | "timeline" | "preferred_contact" | "privacy_accepted" | "source_page" | "utm">,
+) {
+  try {
+    const saved = await submitEnquiry({
+      ...details,
+      type: email.kind,
+      full_name: email.fullName,
+      email: email.email,
+      phone: email.phone,
+      company: email.company,
+      message: email.message,
+      ip_hash: guard.ipHash,
+      user_agent: guard.userAgent,
+    }, email);
+    return ok({ reference: saved.enquiryId.slice(0, 8).toUpperCase(), mode: saved.mode }, { status: 201 });
+  } catch (error) {
+    if (error instanceof StorageUnavailableError) return errors.unavailable(unavailableMessage());
+    console.error(`[api/${email.kind}]`, error);
+    return errors.internal();
+  }
+}
+
 publicRouter.post(
   "/contact",
   route(async (req) => {
     const guard = await guardPublicForm(req, contactSchema, { name: "contact", windowSeconds: 3600, max: 6 });
     if (!guard.ok) return guard.reply;
     const d = guard.data;
-    try {
-      const saved = await submitEnquiry(
-        {
-          type: "contact",
-          full_name: d.fullName,
-          email: d.email,
-          company: d.company,
-          phone: d.phone,
-          message: d.message,
-          inquiry_category: d.category,
-          privacy_accepted: d.privacyAccepted,
-          source_page: d.sourcePage,
-          ip_hash: guard.ipHash,
-          user_agent: guard.userAgent,
-        },
-        {
-          kind: "contact",
-          fullName: d.fullName,
-          email: d.email,
-          company: d.company,
-          phone: d.phone,
-          category: labelFor(inquiryCategoryOptions, d.category),
-          message: d.message,
-        },
-      );
-      return ok({ reference: saved.enquiryId.slice(0, 8).toUpperCase(), mode: saved.mode }, { status: 201 });
-    } catch (error) {
-      if (error instanceof StorageUnavailableError) return errors.unavailable(unavailableMessage());
-      console.error("[api/contact]", error);
-      return errors.internal();
-    }
+    return savePublicEnquiry(guard, {
+      kind: "contact",
+      fullName: d.fullName,
+      email: d.email,
+      company: d.company,
+      phone: d.phone,
+      category: labelFor(inquiryCategoryOptions, d.category),
+      message: d.message,
+    }, {
+      inquiry_category: d.category,
+      privacy_accepted: d.privacyAccepted,
+      source_page: d.sourcePage,
+    });
   }),
 );
 
 publicRouter.post(
   "/quote",
   route(async (req) => {
-    const guard = await guardPublicForm(req, quoteSchema, { name: "quote", windowSeconds: 3600, max: 5 });
+    const schema = req.body?.description === undefined ? enquirySchema : legacyQuoteSchema;
+    const guard = await guardPublicForm(req, schema, { name: "quote", windowSeconds: 3600, max: 5 });
     if (!guard.ok) return guard.reply;
     const d = guard.data;
-    try {
-      const saved = await submitEnquiry(
-        {
-          type: "quote",
-          full_name: d.fullName,
-          email: d.email,
-          company: d.company,
-          phone: d.phone,
-          country: d.country,
-          website_url: d.websiteUrl,
-          services: d.services,
-          budget: d.budget,
-          timeline: d.timeline,
-          message: d.description,
-          preferred_contact: d.preferredContact,
-          privacy_accepted: d.privacyAccepted,
-          source_page: d.sourcePage,
-          utm: d.utm,
-          ip_hash: guard.ipHash,
-          user_agent: guard.userAgent,
-        },
-        {
-          kind: "quote",
-          fullName: d.fullName,
-          email: d.email,
-          company: d.company,
-          phone: d.phone,
-          country: d.country,
-          websiteUrl: d.websiteUrl,
-          services: d.services.map((s) => serviceTitle(s) ?? s),
-          budget: labelFor(budgetOptions, d.budget),
-          timeline: labelFor(timelineOptions, d.timeline),
-          preferredContact: labelFor(contactMethodOptions, d.preferredContact),
-          message: d.description,
-        },
-      );
-      return ok({ reference: saved.enquiryId.slice(0, 8).toUpperCase(), mode: saved.mode }, { status: 201 });
-    } catch (error) {
-      if (error instanceof StorageUnavailableError) return errors.unavailable(unavailableMessage());
-      console.error("[api/quote]", error);
-      return errors.internal();
-    }
+    const legacy = "description" in d ? d : undefined;
+    return savePublicEnquiry(guard, {
+      kind: "quote",
+      fullName: d.fullName,
+      email: d.email,
+      company: d.company,
+      phone: d.phone,
+      country: legacy?.country,
+      websiteUrl: legacy?.websiteUrl,
+      services: legacy?.services.map((s) => serviceTitle(s) ?? s),
+      budget: labelFor(budgetOptions, legacy?.budget),
+      timeline: labelFor(timelineOptions, legacy?.timeline),
+      preferredContact: labelFor(contactMethodOptions, legacy?.preferredContact),
+      message: "description" in d ? d.description : d.message,
+    }, {
+      country: legacy?.country,
+      website_url: legacy?.websiteUrl,
+      services: legacy?.services,
+      budget: legacy?.budget,
+      timeline: legacy?.timeline,
+      preferred_contact: legacy?.preferredContact,
+      privacy_accepted: legacy?.privacyAccepted,
+      source_page: legacy ? legacy.sourcePage : d.sourcePage ?? "/get-quote",
+      utm: d.utm,
+    });
   }),
 );
 

@@ -49,8 +49,8 @@ export function ProjectGrid({ projects }: { projects: Project[] }) {
           <Link href="/portfolio" className="link-underline">
             All projects
           </Link>
-          <Link href="/contact" className="link-underline">
-            Contact us
+          <Link href="/get-quote" className="link-underline">
+            Get a Quote
           </Link>
         </div>
       </div>

@@ -22,6 +22,12 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [{ protocol: "https", hostname: "cdn.sanity.io" }],
   },
+  async redirects() {
+    return [
+      { source: "/contact", destination: "/get-quote", permanent: true },
+      { source: "/get-quote/thank-you", destination: "/get-quote", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

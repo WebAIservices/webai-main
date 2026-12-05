@@ -53,7 +53,7 @@ async function IndustryPageContent({ params }: { params: PageProps<"/industries/
         lead={industry.hero.intro}
         actions={
           <>
-            <CtaLink href="/contact">Book a consultation</CtaLink>
+            <CtaLink href="/get-quote">Request a consultation</CtaLink>
             <CtaLink href="/get-quote" variant="outline">
               Get a quote
             </CtaLink>

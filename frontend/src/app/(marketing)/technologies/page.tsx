@@ -27,7 +27,7 @@ export default async function TechnologiesPage() {
           </>
         }
         lead="We favour mature technologies with large communities and deep hiring pools, so your product stays easy to maintain, extend and staff. Each page explains where a tool fits — and where it does not."
-        actions={<CtaLink href="/contact">Ask about your stack</CtaLink>}
+        actions={<CtaLink href="/get-quote">Ask about your stack</CtaLink>}
       />
       <Section size="sm">
         <Container className="space-y-16">

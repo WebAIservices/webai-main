@@ -25,7 +25,7 @@ export default function AboutPage() {
           </>
         }
         lead={`${siteConfig.name} was founded by three people with complementary roles — engineering, client partnerships and operations — so that every client works directly with the people responsible for the outcome.`}
-        actions={<CtaLink href="/contact">Talk to the founders</CtaLink>}
+        actions={<CtaLink href="/get-quote">Talk to the founders</CtaLink>}
       />
 
       <Section>

@@ -56,14 +56,7 @@ async function ServicePageContent({ params }: { params: PageProps<"/services/[sl
         eyebrow={group?.title ?? "Service"}
         title={service.hero.headline}
         lead={service.hero.intro}
-        actions={
-          <>
-            <CtaLink href={`/get-quote?service=${service.slug}`}>Get a quote</CtaLink>
-            <CtaLink href="/contact" variant="outline">
-              Talk to an engineer
-            </CtaLink>
-          </>
-        }
+        actions={<CtaLink href="/get-quote">Get a quote</CtaLink>}
         aside={
           <div className="rounded-2xl border border-border bg-background p-7">
             <p className="type-eyebrow text-muted-foreground">What you receive</p>

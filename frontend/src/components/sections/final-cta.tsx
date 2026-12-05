@@ -1,5 +1,4 @@
 import { CtaLink } from "@/components/marketing/primitives";
-import { siteConfig } from "@agency/shared/config/site";
 
 export function FinalCta({
   title = (
@@ -12,7 +11,6 @@ export function FinalCta({
   title?: React.ReactNode;
   lead?: string;
 }) {
-  const scheduling = siteConfig.contact.schedulingUrl;
   return (
     <section className="surface-ink relative overflow-hidden border-b border-white/10">
       <div
@@ -25,9 +23,6 @@ export function FinalCta({
           <p className="type-lead mt-6 max-w-2xl text-white/60">{lead}</p>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <CtaLink href="/get-quote">Get a free quote</CtaLink>
-            <CtaLink href={scheduling ? "/contact#schedule" : "/contact"} variant="outline" className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white">
-              Schedule a consultation
-            </CtaLink>
           </div>
         </div>
       </div>

@@ -36,7 +36,7 @@ async function Enquiries({ searchParams }: { searchParams: PageProps<"/dashboard
 
   return (
     <>
-      <PageHeader title="Enquiries" description="Every submission from the website's quote and contact forms, with email delivery status. Each one is linked to a lead." />
+      <PageHeader title="Enquiries" description="Website enquiries and their email delivery status. Each enquiry is linked to a lead." />
       <form method="get" className="mb-5 flex flex-wrap gap-2" role="search" aria-label="Filter enquiries">
         <input name="q" defaultValue={q} placeholder="Search name, email, message" aria-label="Search enquiries" className={cn(sel, "min-w-60 bg-none pr-3")} />
         <select name="type" defaultValue={type ?? ""} aria-label="Type" className={sel}>
@@ -51,7 +51,7 @@ async function Enquiries({ searchParams }: { searchParams: PageProps<"/dashboard
 
       <Panel>
         {enquiries.length === 0 ? (
-          <EmptyState title="No enquiries" description="Submissions from the contact and quote forms will appear here." />
+          <EmptyState title="No enquiries" description="Messages from Get a Quote will appear here." />
         ) : (
           <ul className="divide-y divide-border">
             {enquiries.map((e) => {

@@ -17,7 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     entry("/", 1, "weekly"),
-    ...["/services", "/technologies", "/industries", "/portfolio", "/blog", "/get-quote", "/contact"].map((p) => entry(p, 0.9, "weekly")),
+    ...["/services", "/technologies", "/industries", "/portfolio", "/blog", "/get-quote"].map((p) => entry(p, 0.9, "weekly")),
     ...["/about", "/team", "/mission-and-vision", "/methodology", "/why-choose-us", "/engagement-models", "/careers", "/portfolio/case-studies"].map((p) =>
       entry(p, 0.6),
     ),

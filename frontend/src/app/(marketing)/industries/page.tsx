@@ -25,7 +25,7 @@ export default async function IndustriesPage() {
           </>
         }
         lead="We learn your operations, data and regulations before proposing technology. Choose your industry to see the challenges we focus on and what we build."
-        actions={<CtaLink href="/contact">Discuss your industry</CtaLink>}
+        actions={<CtaLink href="/get-quote">Discuss your industry</CtaLink>}
       />
       <IndustriesSection showHeader={false} industries={industries.map(({ slug, name, summary }) => ({ slug, name, summary }))} />
       <FinalCta />

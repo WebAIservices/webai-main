@@ -27,7 +27,7 @@ export interface EnquiryPayload {
   message: string;
   preferred_contact?: string;
   inquiry_category?: string;
-  privacy_accepted: boolean;
+  privacy_accepted?: boolean;
   source_page?: string;
   utm?: Record<string, string>;
   ip_hash?: string;
@@ -38,6 +38,15 @@ export interface SavedEnquiry {
   enquiryId: string;
   leadId: string | null;
   mode: "database" | "development";
+}
+
+// The local JSON store uses read-modify-write. Keep enquiry saves and delivery updates in order.
+let pendingDevWrite: Promise<unknown> = Promise.resolve();
+
+function writeDevEnquiry<T>(write: () => Promise<T>): Promise<T> {
+  const result = pendingDevWrite.then(write);
+  pendingDevWrite = result.catch(() => {});
+  return result;
 }
 
 /**
@@ -57,33 +66,37 @@ export async function submitEnquiry(payload: EnquiryPayload, email: EnquiryEmail
     }
     saved = { enquiryId: data.enquiry_id, leadId: data.lead_id, mode: "database" };
   } else if (features.devFallbacks) {
-    // Mirror create_enquiry_with_lead: reuse a lead with the same email or create one.
-    const leads = demoGateway<LeadRow>("leads");
-    const email = payload.email.toLowerCase();
-    const existing = (await leads.list({ where: { email } }))[0];
-    const lead =
-      existing ??
-      (await leads.insert({
-        full_name: payload.full_name,
-        email,
-        company: payload.company || null,
+    saved = await writeDevEnquiry(async () => {
+      // Mirror create_enquiry_with_lead: reuse a lead with the same email or create one.
+      const leads = demoGateway<LeadRow>("leads");
+      const email = payload.email.toLowerCase();
+      const existing = (await leads.list({ where: { email } }))[0];
+      const lead =
+        existing ??
+        (await leads.insert({
+          full_name: payload.full_name,
+          email,
+          company: payload.company || null,
+          phone: payload.phone || null,
+          country: payload.country || null,
+          website_url: payload.website_url || null,
+          source: "website",
+          status: "new",
+          currency: "USD",
+          tags: ["inbound"],
+        }));
+      const record = await appendDevRecord("enquiries", {
+        ...payload,
         phone: payload.phone || null,
-        country: payload.country || null,
-        website_url: payload.website_url || null,
-        source: "website",
-        status: "new",
-        currency: "USD",
-        tags: ["inbound"],
-      }));
-    const record = await appendDevRecord("enquiries", {
-      ...payload,
-      services: payload.services ?? [],
-      lead_id: lead.id,
-      privacy_accepted_at: new Date().toISOString(),
-      confirmation_email_status: "pending",
-      notification_email_status: "pending",
+        company: payload.company || null,
+        services: payload.services ?? [],
+        lead_id: lead.id,
+        privacy_accepted_at: payload.privacy_accepted ? new Date().toISOString() : null,
+        confirmation_email_status: "pending",
+        notification_email_status: "pending",
+      });
+      return { enquiryId: record.id, leadId: lead.id, mode: "development" };
     });
-    saved = { enquiryId: record.id, leadId: lead.id, mode: "development" };
   } else {
     throw new StorageUnavailableError();
   }
@@ -118,11 +131,13 @@ async function deliverEnquiryEmails(saved: SavedEnquiry, data: EnquiryEmailData)
       const { error } = await getAdminClient().from("enquiries").update(update).eq("id", saved.enquiryId);
       if (error) console.error("[enquiries] could not record email status", error.message);
     } else {
-      const records = await readDevRecords<Record<string, unknown>>("enquiries");
-      await writeDevRecords(
-        "enquiries",
-        records.map((r) => (r.id === saved.enquiryId ? { ...r, ...update } : r)),
-      );
+      await writeDevEnquiry(async () => {
+        const records = await readDevRecords<Record<string, unknown>>("enquiries");
+        await writeDevRecords(
+          "enquiries",
+          records.map((r) => (r.id === saved.enquiryId ? { ...r, ...update } : r)),
+        );
+      });
     }
   } catch (error) {
     console.error("[enquiries] email status update failed", error);

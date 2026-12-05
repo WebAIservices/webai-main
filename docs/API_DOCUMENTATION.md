@@ -31,21 +31,17 @@ headers `Content-Type`, `Authorization`, `X-Demo-Member`).
 
 Public forms go through the same pipeline: a size-capped JSON body, then a rate limit per hashed IP (Postgres `hit_rate_limit`, or in memory in development), then Zod validation, then a honeypot field `company_website` (must be empty) and a timing check (`elapsedMs` ≥ 2500), then Cloudflare Turnstile (`turnstileToken`) when it is configured. Raw IP addresses are never stored, only a salted hash.
 
-### `POST /v1/quote` — project enquiry (rate limit 5/hour)
+### `POST /v1/quote` — website enquiry (rate limit 5/hour)
 
 | Field | Type | Rules |
 | --- | --- | --- |
-| `fullName` | string | required, ≤120 |
-| `email` | string | valid email, lower-cased |
-| `company`, `phone`, `websiteUrl` | string | optional; phone needs its country code; a bare dial code counts as empty |
-| `country` | string | required |
-| `services` | string[] | ≥1 service slug from the taxonomy |
-| `budget` | enum | `under-1k`, `1k-5k`, `5k-10k`, `10k-25k`, `25k-plus`, `not-sure` |
-| `timeline` | enum | `asap`, `1-3-months`, `3-6-months`, `6-plus-months`, `flexible` |
-| `description` | string | 30–8000 chars |
-| `preferredContact` | enum | `email`, `phone`, `video`, `whatsapp` |
-| `privacyAccepted` | `true` | required |
-| `sourcePage`, `utm`, `turnstileToken`, `elapsedMs`, `company_website` | — | context and anti-spam fields |
+| `fullName` | string | Required, 1–120 characters after trimming |
+| `email` | string | Required, validated and lower-cased |
+| `phone` | string | Optional, accepts international numbers and common formatting |
+| `company` | string | Optional, up to 160 characters after trimming |
+| `message` | string | Required, 1–5000 characters after trimming |
+| `sourcePage`, `utm` | — | Optional source and campaign context |
+| `turnstileToken`, `elapsedMs`, `company_website` | — | Verification token when configured, form timing and hidden spam protection |
 
 **201** `{ "ok": true, "data": { "reference": "3F9A1C2B", "mode": "database" } }`. `mode` is `development` only for the local dev store (`backend/.data`).
 
@@ -53,9 +49,11 @@ Processing order:
 
 1. Save the enquiry and create or reuse the lead (`create_enquiry_with_lead`, one transaction).
 2. Respond to the client.
-3. Send the client confirmation and the sales notification after the response, then record each delivery status on the enquiry row. An email failure never loses the saved enquiry.
+3. Run the existing client confirmation and sales notification after the response when configured, then record their delivery statuses. Missing email credentials produce a skipped status.
 
-### `POST /v1/contact` — contact message (rate limit 6/hour)
+The endpoint also accepts the previous quote payload identified by its `description` field. That payload uses the existing country, service, budget, timeline, preferred contact and privacy acceptance rules.
+
+### `POST /v1/contact` — legacy contact message (rate limit 6/hour)
 Fields: `fullName`, `email`, `company?`, `phone?`, `category` (`new-project` | `existing-product` | `partnership` | `careers` | `other`), `message` (10–5000), `privacyAccepted: true`, plus the anti-spam fields. Response is the same as for `/v1/quote`.
 
 ### `POST /v1/newsletter` — subscribe (rate limit 5/hour)

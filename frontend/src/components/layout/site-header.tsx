@@ -115,12 +115,6 @@ export function SiteHeader({ featuredProject }: { featuredProject?: FeaturedProj
           </NavigationMenu.Root>
 
           <div className="flex items-center gap-2">
-            <Link
-              href="/contact"
-              className="hidden h-9 items-center rounded-md px-3 text-[0.9rem] font-medium text-foreground/80 transition-colors hover:text-foreground xl:inline-flex"
-            >
-              Contact
-            </Link>
             <Button asChild size="md" className="hidden sm:inline-flex">
               <Link href={quoteCta.href}>
                 {quoteCta.label}
