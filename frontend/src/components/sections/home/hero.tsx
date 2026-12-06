@@ -20,7 +20,7 @@ export function HomeHero() {
             Software development studio
           </p>
           <h1 className="mt-4 max-w-[22ch] text-balance font-heading text-[clamp(2.1rem,1.4rem+2.45vw,3.85rem)] leading-[1.045] font-medium tracking-[-0.038em]">
-            We Make digital experiences{" "}
+            Let's build digital experiences{" "}
             that drive <span className="text-brand">business growth.</span>
           </h1>
           <div className="mt-6 flex flex-wrap gap-2.5 sm:gap-3">
