@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { MotionProvider } from "@/components/providers/motion-provider";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getProjects } from "@/lib/content";
+import { projectHref } from "@/lib/project-url";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/structured-data";
 
 export default async function MarketingLayout({ children }: LayoutProps<"/">) {
@@ -14,7 +15,7 @@ export default async function MarketingLayout({ children }: LayoutProps<"/">) {
     ? {
         title: featured.title,
         tagline: featured.tagline,
-        href: `/portfolio/${featured.slug}`,
+        href: projectHref(featured),
         label: featured.kind === "website-review" ? "Website review" : "Featured project",
         image: featured.images[0] ? { src: featured.images[0].src, alt: featured.images[0].alt } : undefined,
       }

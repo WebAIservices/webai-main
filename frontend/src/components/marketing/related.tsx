@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { externalLinkProps, projectHref } from "@/lib/project-url";
 import { ArrowUpRight } from "lucide-react";
 import { Container, Section, SectionHeader } from "@/components/marketing/primitives";
 import { ProjectCover } from "@/components/marketing/project-cover";
@@ -57,7 +58,7 @@ export function ProjectTeaser({ project }: { project: Project }) {
       <ProjectCover project={project} sizes="(min-width: 1024px) 33vw, 100vw" />
       <ProjectKindBadge project={project} className="mt-5" />
       <h3 className="type-h4 mt-2 text-[1.2rem]">
-        <Link href={`/portfolio/${project.slug}`} className="after:absolute after:inset-0 group-hover:text-brand">
+        <Link href={projectHref(project)} {...externalLinkProps(projectHref(project))} className="after:absolute after:inset-0 group-hover:text-brand">
           {project.title}
         </Link>
       </h3>

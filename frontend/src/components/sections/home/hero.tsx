@@ -45,12 +45,12 @@ export function HomeHero() {
               <span className="grid size-7 place-items-center rounded-md bg-brand-soft text-brand" aria-hidden="true">
                 <Network className="size-[0.95rem]" />
               </span>
-              <span className="type-meta font-medium text-foreground">System architecture</span>
+              <span className="type-meta font-medium text-foreground">What we build</span>
             </div>
             <SystemDiagram />
             <figcaption className="mt-2.5 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
-              <span className="font-medium text-foreground">Three products, one secure API.</span>{" "}
-              Select a component to trace its connections.
+              <span className="font-medium text-foreground">Everything you need, one team.</span>{" "}
+              Hover a block to see how it connects.
             </figcaption>
           </figure>
         </div>

@@ -1,7 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Container, Section } from "@/components/marketing/primitives";
+import { ProjectCard3D } from "@/components/marketing/project-card-3d";
+import { projectHref } from "@/lib/project-url";
 import { ProjectCover } from "@/components/marketing/project-cover";
 import { ProjectKindBadge } from "@/components/marketing/project-labels";
 import { FinalCta } from "@/components/sections/final-cta";
@@ -33,47 +34,26 @@ function ProjectGrid({ projects }: { projects: Project[] }) {
     );
   }
   return (
-    <ul aria-label="Projects" className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+    <ul aria-label="Projects" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
       {projects.map((project, i) => {
         const image = project.images[0];
-        const titleId = `portfolio-project-${project.slug}`;
         const categories = projectCategories.filter(({ slug }) => project.categories.includes(slug));
-
         return (
-          <li key={project.slug} className="min-w-0">
-            <Link
-              href={`/portfolio/${project.slug}`}
-              aria-labelledby={titleId}
-              className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-brand/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-            >
-              {image ? (
-                <div className="relative aspect-[16/10] overflow-hidden border-b border-border bg-paper-soft">
-                  <Image
-                    src={image.src}
-                    alt={image.alt}
-                    fill
-                    fetchPriority={i === 0 ? "high" : undefined}
-                    loading={i === 0 ? "eager" : undefined}
-                    sizes={imageSizes}
-                    className="object-contain motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.015]"
-                  />
-                </div>
-              ) : (
-                <ProjectCover project={project} sizes={imageSizes} className="rounded-none border-x-0 border-t-0" />
-              )}
-              <div className="flex flex-1 flex-col p-4 sm:p-5">
-                <ProjectKindBadge project={project} />
-                <div className="mt-2 flex items-start justify-between gap-3">
-                  <h2 id={titleId} className="type-h4 font-semibold text-pretty transition-colors group-hover:text-brand">{project.title}</h2>
-                  <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-brand" aria-hidden="true" />
-                </div>
-                <p className="mt-1.5 mb-3 text-sm leading-relaxed text-muted-foreground">{project.tagline}</p>
-                {categories.length > 0 && (
-                  <p className="type-meta mt-auto text-muted-foreground">{categories.map(({ title }) => title).join(" · ")}</p>
-                )}
-              </div>
-            </Link>
-          </li>
+          <ProjectCard3D
+            key={project.slug}
+            href={projectHref(project)}
+            titleId={`portfolio-project-${project.slug}`}
+            title={project.title}
+            tagline={project.tagline}
+            meta={categories.map(({ title }) => title).join(" · ")}
+            live={project.status === "live"}
+            accent={project.accent}
+            index={i}
+            image={image ? { src: image.src, alt: image.alt } : undefined}
+            fallback={image ? undefined : <ProjectCover project={project} sizes={imageSizes} className="rounded-none border-0" />}
+            badge={<ProjectKindBadge project={project} />}
+            sizes={imageSizes}
+          />
         );
       })}
     </ul>
@@ -98,10 +78,20 @@ export function PortfolioCollection({
 
   return (
     <>
-      <Section size="none" tone="soft" aria-labelledby="portfolio-title" className="border-b border-border pt-5 pb-10 sm:pt-7 sm:pb-14">
+      <Section
+        size="none"
+        tone="soft"
+        aria-labelledby="portfolio-title"
+        className="relative isolate overflow-hidden border-b border-border pt-5 pb-14 sm:pt-7 sm:pb-20"
+      >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute -top-24 right-[8%] size-[28rem] rounded-full bg-brand/10 blur-[100px]" />
+          <div className="absolute top-[40%] -left-20 size-[22rem] rounded-full bg-violet/10 blur-[100px]" />
+          <div className="bg-grid absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,black,transparent)]" />
+        </div>
         <Container>
           <Breadcrumbs items={crumbs} />
-          <div className="mt-3 mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 sm:mb-6">
+          <div className="mt-3 mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 sm:mb-12">
             <h1 id="portfolio-title" className="type-h2">{category?.title ?? "Portfolio"}</h1>
             {categories.length > 0 && (
               <nav aria-label="Project categories" className="min-w-0 max-w-full">

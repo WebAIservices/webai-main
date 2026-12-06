@@ -3,6 +3,7 @@
 import { siteConfig } from "@agency/shared/config/site";
 import Image from "next/image";
 import Link from "next/link";
+import { externalLinkProps } from "@/lib/project-url";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { NavigationMenu } from "radix-ui";
@@ -272,6 +273,7 @@ function PortfolioPanel({ menu, featuredProject }: { menu: NavMenu; featuredProj
         <NavigationMenu.Link asChild>
           <Link
             href={featuredProject.href}
+            {...externalLinkProps(featuredProject.href)}
             className="group/feat block rounded-xl border border-border p-3 transition-colors hover:border-foreground/20 md:col-span-4"
           >
             {featuredProject.image && (

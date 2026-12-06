@@ -25,7 +25,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...technologyIndex.map((t) => entry(`/technologies/${t.slug}`, 0.6)),
     ...industryIndex.map((i) => entry(`/industries/${i.slug}`, 0.7)),
     ...categoriesWithProjects.map((c) => entry(`/portfolio/category/${c.slug}`, 0.5)),
-    ...projects.map((p) => entry(`/portfolio/${p.slug}`, 0.7)),
     ...blogCategories.map((c) => entry(`/blog/category/${c.slug}`, 0.4, "weekly")),
     ...posts.map((p) => entry(`/blog/${p.slug}`, 0.6, "monthly", p.updatedAt ?? p.publishedAt)),
     ...jobs.map((j) => entry(`/careers/${j.slug}`, 0.5, "weekly", j.postedAt)),
