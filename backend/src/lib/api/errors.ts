@@ -1,6 +1,7 @@
 import { ZodError } from "zod";
 import { DataAccessError, ForbiddenError, UnauthenticatedError } from "@agency/shared/lib/errors";
 import { errors, fail, type ApiReply } from "@/lib/api/response";
+import { captureServerError } from "@/instrument";
 
 export class NotFoundError extends Error {}
 
@@ -24,5 +25,6 @@ export function toReply(error: unknown): ApiReply {
   }
   if (error instanceof Error && /not found/i.test(error.message)) return errors.notFound();
   console.error("[api]", error);
+  captureServerError(error);
   return errors.internal();
 }

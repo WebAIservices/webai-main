@@ -14,6 +14,7 @@ import { posts as localPosts } from "@/content/blog";
 import { blogCategories } from "@agency/shared/content/taxonomy";
 import { getPost, getPosts } from "@/lib/content";
 import { blogPostingJsonLd } from "@/lib/seo/structured-data";
+import { withSocial } from "@/lib/seo/metadata";
 
 export async function generateStaticParams() {
   return localPosts.map((p) => ({ slug: p.slug }));
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
   const { slug } = await params;
   const post = await getPost(slug);
   if (!post) return {};
-  return {
+  return withSocial({
     title: post.seo.title,
     description: post.seo.description,
     alternates: { canonical: `/blog/${slug}` },
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
       modifiedTime: post.updatedAt ?? post.publishedAt,
       tags: post.tags,
     },
-  };
+  });
 }
 
 export default function BlogPostPage(props: PageProps<"/blog/[slug]">) {

@@ -7,6 +7,7 @@ import { CheckList, Container, Section } from "@/components/marketing/primitives
 import { JsonLd } from "@/components/seo/json-ld";
 import { getJobOpening } from "@/lib/content";
 import { jobPostingJsonLd } from "@/lib/seo/structured-data";
+import { withSocial } from "@/lib/seo/metadata";
 
 /**
  * Job pages come and go through the CMS and are often empty at build time,
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/careers/[slug]">)
   const { slug } = await params;
   const job = await getJobOpening(slug);
   if (!job) return { robots: { index: false } };
-  return { title: `${job.title} — Careers`, description: job.summary, alternates: { canonical: `/careers/${slug}` } };
+  return withSocial({ title: `${job.title} — Careers`, description: job.summary, alternates: { canonical: `/careers/${slug}` } });
 }
 
 /** Job pages render on request: openings come and go through the CMS. */

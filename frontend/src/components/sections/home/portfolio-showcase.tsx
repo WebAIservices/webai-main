@@ -11,8 +11,9 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { ArrowLink, Eyebrow } from "@/components/marketing/primitives";
+import { usePageVisible } from "@/hooks/use-page-visible";
 import { externalLinkProps } from "@/lib/project-url";
 import { projectCategories } from "@agency/shared/content/taxonomy";
 import { cn } from "@/lib/utils";
@@ -50,22 +51,30 @@ function categoryTitle(slug?: string) {
 export function PortfolioShowcase({ projects }: { projects: ShowcaseProject[] }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const inView = useInView(rootRef, { amount: 0.15 });
+  const pageVisible = usePageVisible();
   const reduceMotion = Boolean(useReducedMotion());
   const [active, setActive] = useState(0);
   const [dir, setDir] = useState(1);
-  const [paused, setPaused] = useState(false);
+  /** The entry wipe plays only after the first slide change, never over the server-rendered slide. */
+  const [changed, setChanged] = useState(false);
+  /** The visitor's explicit choice from the play/pause button; null until they press it. */
+  const [userPlaying, setUserPlaying] = useState<boolean | null>(null);
+  /** Temporary pause while a keyboard user is inside the carousel. */
+  const [focusPaused, setFocusPaused] = useState(false);
   const dragStart = useRef<number | null>(null);
   const dragged = useRef(false);
   const n = projects.length;
 
   const go = useCallback(
     (step: number) => {
+      setChanged(true);
       setDir(step);
       setActive((a) => (a + step + n) % n);
     },
     [n],
   );
   const select = (i: number) => {
+    setChanged(true);
     setDir(i > active ? 1 : -1);
     setActive(i);
   };
@@ -78,11 +87,17 @@ export function PortfolioShowcase({ projects }: { projects: ShowcaseProject[] })
   const stageRotY = useTransform(sx, (v) => v * 8);
   const stageRotX = useTransform(sy, (v) => v * -5);
 
+  // Autoplay is on by default, off by default for reduced motion; the button overrides either.
+  const playing = n > 1 && (userPlaying ?? !reduceMotion);
+  // Stops while off-screen, while the tab is hidden, and while a keyboard user is inside.
+  const running = playing && !focusPaused && inView && pageVisible;
+  const paused = !running;
+
   useEffect(() => {
-    if (reduceMotion || !inView || paused || n < 2) return;
+    if (!running) return;
     const t = window.setTimeout(() => go(1), AUTOPLAY_MS);
     return () => window.clearTimeout(t);
-  }, [active, inView, paused, reduceMotion, go, n]);
+  }, [active, running, go]);
 
   if (n === 0) return null;
   const current = projects[active];
@@ -99,7 +114,9 @@ export function PortfolioShowcase({ projects }: { projects: ShowcaseProject[] })
   };
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === "ArrowRight") go(1);
-    if (e.key === "ArrowLeft") go(-1);
+    else if (e.key === "ArrowLeft") go(-1);
+    else return;
+    e.preventDefault();
   };
 
   return (
@@ -109,10 +126,13 @@ export function PortfolioShowcase({ projects }: { projects: ShowcaseProject[] })
       aria-labelledby="home-work-title"
       aria-roledescription="carousel"
       className="relative isolate overflow-hidden py-16 sm:py-20 lg:py-24"
-      // Pause only while a keyboard user is inside the carousel; mouse hover keeps it moving.
-      onKeyUpCapture={(e) => e.key === "Tab" && setPaused(true)}
+      onKeyDown={onKeyDown}
+      // Pause only while a keyboard user is inside the carousel; mouse hover and clicks keep it moving.
+      onFocusCapture={(e) => {
+        if (e.target instanceof HTMLElement && e.target.matches(":focus-visible")) setFocusPaused(true);
+      }}
       onBlurCapture={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false);
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusPaused(false);
       }}
     >
       {/* Soft glow tinted by the active project */}
@@ -128,9 +148,9 @@ export function PortfolioShowcase({ projects }: { projects: ShowcaseProject[] })
 
       {/* Header */}
       <div className="container-page text-center">
-        <Eyebrow className="justify-center">Selected work</Eyebrow>
+        <Eyebrow className="justify-center">Portfolio</Eyebrow>
         <h2 id="home-work-title" className="type-h2 mx-auto mt-3 max-w-[22ch] text-balance">
-          Websites we&apos;ve built <span className="text-muted-foreground">and shipped.</span>
+          Live websites <span className="text-muted-foreground">from our portfolio.</span>
         </h2>
       </div>
 
@@ -150,7 +170,6 @@ export function PortfolioShowcase({ projects }: { projects: ShowcaseProject[] })
           my.set(0);
         }}
         onPointerCancel={() => (dragStart.current = null)}
-        onKeyDown={onKeyDown}
         onClickCapture={(e) => {
           if (dragged.current) {
             e.preventDefault();
@@ -162,8 +181,8 @@ export function PortfolioShowcase({ projects }: { projects: ShowcaseProject[] })
         <motion.div
           className="relative mx-auto aspect-[16/10] w-[min(80vw,880px)] [transform-style:preserve-3d]"
           style={reduceMotion ? undefined : { rotateY: stageRotY, rotateX: stageRotX }}
-          animate={reduceMotion ? undefined : { y: [0, -8, 0] }}
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+          animate={reduceMotion ? undefined : inView && pageVisible ? { y: [0, -8, 0] } : { y: 0 }}
+          transition={inView && pageVisible ? { duration: 6, repeat: Infinity, ease: "easeInOut" } : { duration: 0.4 }}
         >
           {projects.map((project, i) => {
             let d = (((i - active) % n) + n) % n;
@@ -177,6 +196,10 @@ export function PortfolioShowcase({ projects }: { projects: ShowcaseProject[] })
               <motion.div
                 key={project.slug}
                 className="absolute inset-0"
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`${i + 1} of ${n}: ${project.title}`}
+                aria-hidden={isActive ? undefined : true}
                 style={{ zIndex: 20 - ad, pointerEvents: visible ? "auto" : "none" }}
                 initial={false}
                 animate={{
@@ -205,7 +228,9 @@ export function PortfolioShowcase({ projects }: { projects: ShowcaseProject[] })
                   project={project}
                   isActive={isActive}
                   priority={i === 0}
+                  near={ad <= 1}
                   reduceMotion={reduceMotion}
+                  playEntry={changed}
                   dir={dir}
                   activeKey={active}
                   onSelect={() => select(i)}
@@ -215,7 +240,7 @@ export function PortfolioShowcase({ projects }: { projects: ShowcaseProject[] })
           })}
 
           {/* Floating overlays on the active slide (Wix-style) */}
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.span
               key={`tag-${current.slug}`}
               className="absolute -top-3 left-5 z-40 rounded-md bg-brand px-2 py-1 text-[11px] font-medium text-white shadow-lg sm:-top-4 sm:left-8 sm:text-xs"
@@ -228,7 +253,7 @@ export function PortfolioShowcase({ projects }: { projects: ShowcaseProject[] })
             </motion.span>
           </AnimatePresence>
 
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={`panel-${current.slug}`}
               className="absolute top-[18%] -right-10 z-40 hidden w-64 rounded-2xl border border-white/70 bg-white/80 p-4 shadow-[0_30px_60px_-24px_rgb(15_23_42/0.35)] backdrop-blur-xl lg:block xl:-right-20"
@@ -249,10 +274,10 @@ export function PortfolioShowcase({ projects }: { projects: ShowcaseProject[] })
             >
               <motion.div variants={ITEM} className="flex items-center gap-1.5 text-[11px] font-medium text-emerald-700">
                 <span className="relative flex size-2">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-70" />
+                  <span className="absolute inline-flex size-full rounded-full bg-emerald-400 opacity-70 motion-safe:animate-ping" />
                   <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
                 </span>
-                Live project
+                Live website
               </motion.div>
               <motion.p variants={ITEM} className="mt-2 font-heading text-lg leading-tight font-semibold text-foreground">
                 {current.title}
@@ -288,8 +313,12 @@ export function PortfolioShowcase({ projects }: { projects: ShowcaseProject[] })
 
       {/* Caption + controls */}
       <div className="container-page mt-10 flex flex-col items-center gap-5 sm:mt-12">
-        <div className="min-h-[3.25rem] text-center lg:hidden" aria-live="polite">
-          <AnimatePresence mode="wait">
+        {/* Announced only when the visitor changes slide themselves, never on every autoplay tick. */}
+        <p className="sr-only" aria-live={running ? "off" : "polite"} aria-atomic="true">
+          {`Project ${active + 1} of ${n}: ${current.title}`}
+        </p>
+        <div className="min-h-[3.25rem] text-center lg:hidden">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={current.slug}
               initial={{ opacity: 0, y: 8 }}
@@ -312,17 +341,16 @@ export function PortfolioShowcase({ projects }: { projects: ShowcaseProject[] })
             aria-label="Previous project"
             className="grid size-10 place-items-center rounded-full border border-border bg-background transition-colors hover:border-foreground/30"
           >
-            <ChevronLeft className="size-4" />
+            <ChevronLeft className="size-4" aria-hidden="true" />
           </button>
 
-          <div className="flex items-center gap-1.5" role="tablist" aria-label="Projects">
+          <div className="flex items-center gap-1.5" role="group" aria-label="Choose a project">
             {projects.map((p, i) => (
               <button
                 key={p.slug}
                 type="button"
-                role="tab"
-                aria-selected={i === active}
-                aria-label={p.title}
+                aria-current={i === active ? "true" : undefined}
+                aria-label={`Show ${p.title}`}
                 onClick={() => select(i)}
                 className={cn(
                   "relative h-1.5 overflow-hidden rounded-full bg-slate-200 transition-all duration-500",
@@ -331,11 +359,11 @@ export function PortfolioShowcase({ projects }: { projects: ShowcaseProject[] })
               >
                 {i === active && (
                   <motion.span
-                    key={`fill-${active}-${paused}-${inView}`}
+                    key={`fill-${active}-${paused}`}
                     className="absolute inset-0 origin-left rounded-full bg-brand"
-                    initial={{ scaleX: reduceMotion || paused || !inView ? 1 : 0 }}
+                    initial={{ scaleX: paused ? 1 : 0 }}
                     animate={{ scaleX: 1 }}
-                    transition={{ duration: reduceMotion || paused || !inView ? 0 : AUTOPLAY_MS / 1000, ease: "linear" }}
+                    transition={{ duration: paused ? 0 : AUTOPLAY_MS / 1000, ease: "linear" }}
                   />
                 )}
               </button>
@@ -348,7 +376,18 @@ export function PortfolioShowcase({ projects }: { projects: ShowcaseProject[] })
             aria-label="Next project"
             className="grid size-10 place-items-center rounded-full border border-border bg-background transition-colors hover:border-foreground/30"
           >
-            <ChevronRight className="size-4" />
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setUserPlaying(!playing)}
+            aria-label={playing ? "Pause slideshow" : "Play slideshow"}
+            aria-pressed={!playing}
+            disabled={n < 2}
+            className="grid size-10 place-items-center rounded-full border border-border bg-background transition-colors hover:border-foreground/30 disabled:opacity-40"
+          >
+            {playing ? <Pause className="size-4" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
           </button>
         </div>
 
@@ -362,7 +401,9 @@ function SlideCard({
   project,
   isActive,
   priority,
+  near,
   reduceMotion,
+  playEntry,
   dir,
   activeKey,
   onSelect,
@@ -370,7 +411,11 @@ function SlideCard({
   project: ShowcaseProject;
   isActive: boolean;
   priority: boolean;
+  /** The active slide and its neighbours load eagerly; the rest wait until needed. */
+  near: boolean;
   reduceMotion: boolean;
+  /** False for the server-rendered first slide, so nothing covers it before hydration. */
+  playEntry: boolean;
   dir: number;
   activeKey: number;
   onSelect: () => void;
@@ -411,7 +456,7 @@ function SlideCard({
             alt={project.image.alt}
             fill
             priority={priority}
-            loading={priority ? undefined : "eager"}
+            loading={priority ? undefined : near ? "eager" : "lazy"}
             draggable={false}
             sizes="(min-width: 1100px) 880px, 80vw"
             className="object-cover object-top"
@@ -419,7 +464,7 @@ function SlideCard({
         </motion.div>
 
         {/* Directional curtain wipe + light sheen when a slide becomes active */}
-        {isActive && !reduceMotion && (
+        {isActive && !reduceMotion && playEntry && (
           <>
             <motion.div
               key={`wipe-${activeKey}`}

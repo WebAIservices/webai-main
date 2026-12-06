@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 import {
   motion,
-  useInView,
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
@@ -13,6 +12,7 @@ import {
   useTransform,
 } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { externalLinkProps } from "@/lib/project-url";
 
 type Accent = "blue" | "violet" | "teal" | "amber";
@@ -61,8 +61,10 @@ export function ProjectCard3D({
   sizes,
 }: ProjectCard3DProps) {
   const ref = useRef<HTMLLIElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.2 });
+  const reveal = useScrollReveal(ref, 0.2);
   const reduceMotion = Boolean(useReducedMotion());
+  // Visible in the server HTML; hidden only after hydration while still below the fold.
+  const hidden = reveal.hidden && !reduceMotion;
   const [hover, setHover] = useState(false);
   const a = ACCENT[accent];
 
@@ -98,11 +100,13 @@ export function ProjectCard3D({
   return (
     <motion.li
       ref={ref}
-      className="relative min-w-0 [perspective:1200px]"
-      style={{ zIndex: hover ? 20 : 1 }}
-      initial={reduceMotion ? false : { opacity: 0, y: 60, rotateX: 18 }}
-      animate={inView ? { opacity: 1, y: 0, rotateX: 0 } : undefined}
-      transition={{ duration: 0.9, delay: (index % 3) * 0.12, ease: EASE }}
+      // CSS entrance for cards already on screen at load: runs without JavaScript and ends fully visible.
+      // Cards below the fold are revealed by Motion when they scroll into view.
+      className="relative min-w-0 [perspective:1200px] duration-700 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-12 motion-safe:fill-mode-backwards"
+      style={{ zIndex: hover ? 20 : 1, animationDelay: `${(index % 3) * 120}ms` }}
+      initial={false}
+      animate={hidden ? { opacity: 0, y: 60, rotateX: 18 } : { opacity: 1, y: 0, rotateX: 0 }}
+      transition={hidden || !reveal.animate || reduceMotion ? { duration: 0 } : { duration: 0.9, delay: (index % 3) * 0.12, ease: EASE }}
     >
       <motion.div
         onPointerEnter={(e) => e.pointerType !== "touch" && setHover(true)}
@@ -183,7 +187,7 @@ export function ProjectCard3D({
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
               >
                 <span className="relative flex size-1.5">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400" />
+                  <span className={`absolute inline-flex size-full rounded-full bg-emerald-400 ${lifted ? "animate-ping" : ""}`} />
                   <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
                 </span>
                 Live

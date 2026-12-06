@@ -3,13 +3,14 @@ import { PageHero } from "@/components/marketing/page-hero";
 import { CheckList, Container, CtaLink, Eyebrow, Section } from "@/components/marketing/primitives";
 import { FinalCta } from "@/components/sections/final-cta";
 import { getEngagementModels } from "@/lib/content";
+import { withSocial } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Engagement Models",
   description:
     "Fixed price, time & material, or a dedicated development team: how each engagement model works, how billing works, and when each is the right choice.",
   alternates: { canonical: "/engagement-models" },
-};
+});
 
 export default async function EngagementModelsPage() {
   const models = await getEngagementModels();

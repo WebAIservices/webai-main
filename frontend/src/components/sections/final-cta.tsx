@@ -35,7 +35,7 @@ export function FinalCta({
           <p className={cn("type-lead max-w-2xl", soft ? "mt-2 text-muted-foreground" : "mt-6 text-white/60")}>{lead}</p>
         </div>
         <div className={soft ? "shrink-0" : "mt-10 flex flex-col sm:flex-row"}>
-          <CtaLink href="/get-quote">Get a free quote</CtaLink>
+          <CtaLink href="/get-quote">Get a Quote</CtaLink>
         </div>
       </div>
     </section>

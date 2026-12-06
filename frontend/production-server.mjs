@@ -9,9 +9,12 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 
 process.env.NODE_ENV = "production";
 process.env.API_URL = `http://127.0.0.1:${port}`;
+// Tells the web app it may trust CLIENT_IP_HEADER: this process sets it on every request.
+process.env.WEBAI_CLIENT_IP_HEADER_TRUSTED = "1";
+const CLIENT_IP_HEADER = "x-webai-client-ip";
 
 const { default: next } = await import("next");
-const { createApp } = await import("../backend/dist/app.js");
+const { createApp, resolveForwardedClientIp } = await import("../backend/dist/app.js");
 const api = createApp();
 
 const frontendDir = fileURLToPath(new URL("./", import.meta.url));
@@ -36,6 +39,12 @@ const server = createServer((req, res) => {
     api(req, res);
     return;
   }
+
+  // Resolve the client address once, with the same proxy-hop rule the API uses,
+  // so sign-in rate limits cannot be dodged by sending a fake X-Forwarded-For.
+  // Any copy of the header sent by the client is discarded first.
+  delete req.headers[CLIENT_IP_HEADER];
+  req.headers[CLIENT_IP_HEADER] = resolveForwardedClientIp(req.socket.remoteAddress, req.headers["x-forwarded-for"]);
 
   void render(req, res).catch((error) => {
     console.error("[next] request failed", error);

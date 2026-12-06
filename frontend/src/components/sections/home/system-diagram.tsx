@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
+import { useInView } from "motion/react";
 import { Bot, Cpu, Headset, Monitor, Smartphone, Sparkles, Users, Zap, type LucideIcon } from "lucide-react";
+import { usePageVisible } from "@/hooks/use-page-visible";
 import { cn } from "@/lib/utils";
-
-gsap.registerPlugin(useGSAP);
 
 type NodeId = "web" | "mobile" | "admin" | "api" | "db" | "jobs" | "ai" | "vector";
 type DiagramLayout = "wide" | "compact";
@@ -157,7 +155,7 @@ function DiagramGraphic({ layout, id, active, showPackets, onHover, onFocus }: D
       </defs>
 
       <g aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
-        {edges.map((edge) => {
+        {edges.map((edge, index) => {
           const highlighted = activeEdges.includes(edge);
           const t = TONES[edgeTone(edge)];
           return (
@@ -165,6 +163,9 @@ function DiagramGraphic({ layout, id, active, showPackets, onHover, onFocus }: D
               key={`${edge.from}-${edge.to}`}
               data-edge=""
               d={edge[layout]}
+              // Normalised length lets CSS draw every edge in (hero-architecture.css) without measuring it.
+              pathLength={1}
+              style={{ animationDelay: `${index * 25}ms` }}
               strokeWidth={highlighted ? 2.2 : 1.7}
               className={cn(
                 "transition-[stroke,opacity] duration-300",
@@ -301,30 +302,19 @@ export function SystemDiagram({ className }: { className?: string }) {
   const id = useId();
   const [hovered, setHovered] = useState<NodeId | null>(null);
   const [focused, setFocused] = useState<NodeId | null>(null);
-  const [showPackets, setShowPackets] = useState(false);
+  const [motionOk, setMotionOk] = useState(false);
+  // Packets loop forever, so they only run while the hero is on screen and the tab is visible.
+  const inView = useInView(scope, { amount: 0.05 });
+  const pageVisible = usePageVisible();
+  const showPackets = motionOk && inView && pageVisible;
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setShowPackets(!query.matches);
+    const update = () => setMotionOk(!query.matches);
     update();
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, []);
-
-  useGSAP(() => {
-    const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from("[data-edge]", {
-        strokeDashoffset: (_i: number, el: SVGPathElement) => el.getTotalLength(),
-        strokeDasharray: (_i: number, el: SVGPathElement) => el.getTotalLength(),
-        duration: 0.65,
-        stagger: 0.025,
-        clearProps: "strokeDasharray,strokeDashoffset",
-        ease: "power2.out",
-      });
-    });
-    return () => mm.revert();
-  }, { scope });
 
   return (
     <div ref={scope} className={cn("@container relative", className)}>

@@ -82,7 +82,7 @@ export const portfolioMenu: NavMenu = {
         ...projectCategories
           .filter((c) => c.slug !== "custom-software")
           .map((c) => ({ label: c.title, href: `/portfolio/category/${c.slug}` })),
-        { label: "Case Studies", href: "/portfolio/case-studies" },
+        // Case Studies (/portfolio/case-studies) is hidden until projects have full write-ups.
       ],
     },
   ],
@@ -103,7 +103,7 @@ export const companyMenu: NavMenu = {
         { label: "Our Methodology", href: "/methodology", description: "Seven phases from discovery to support" },
         { label: "Why Choose Us", href: "/why-choose-us", description: "What you can hold us to" },
         { label: "Engagement Models", href: "/engagement-models", description: "Fixed price, T&M or a dedicated team" },
-        { label: "Careers", href: "/careers", description: "Open roles and how we hire" },
+        { label: "Careers", href: "/careers", description: "How we hire and how to hear about roles" },
       ],
     },
   ],
@@ -111,10 +111,8 @@ export const companyMenu: NavMenu = {
 
 export const megaMenus: NavMenu[] = [servicesMenu, technologiesMenu, industriesMenu, portfolioMenu, companyMenu];
 
-export const primaryLinks: NavLink[] = [
-  { label: "Careers", href: "/careers" },
-  { label: "Blog", href: "/blog" },
-];
+// Careers stays reachable from the Company menu and the footer.
+export const primaryLinks: NavLink[] = [{ label: "Blog", href: "/blog" }];
 
 export const quoteCta: NavLink = { label: "Get a Quote", href: "/get-quote" };
 

@@ -84,7 +84,7 @@ export function ApplicationForm({ jobSlug }: { jobSlug: string }) {
         </span>
       </label>
       {errors.privacyAccepted && <p role="alert" className="text-[0.825rem] text-destructive">{errors.privacyAccepted.message}</p>}
-      <HumanCheck onToken={setToken} />
+      <HumanCheck onToken={setToken} action="careers" />
       {serverError && <FormAlert>{serverError}</FormAlert>}
       <Button type="submit" size="xl" disabled={isSubmitting}>
         {isSubmitting && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}

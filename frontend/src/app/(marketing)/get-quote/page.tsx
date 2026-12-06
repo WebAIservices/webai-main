@@ -7,12 +7,13 @@ import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { siteConfig } from "@agency/shared/config/site";
 import { getFaqs } from "@/lib/content";
 import "./conversation-visual.css";
+import { withSocial } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Get a Quote",
   description: "Talk directly with the WebAIServices founders about your project, request a quote or ask for a free consultation. We reply within one business day.",
   alternates: { canonical: "/get-quote" },
-};
+});
 
 export default async function GetQuotePage() {
   const faqs = await getFaqs("contact");

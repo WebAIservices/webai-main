@@ -62,6 +62,7 @@ describe("CRM runtime configuration", () => {
 
 describe("CRM authentication diagnostics", () => {
   it("records the provider status and safe API-key failure without blaming the password", () => {
+    vi.stubEnv("CRM_AUTH_DIAGNOSTICS", "1");
     const log = vi.spyOn(console, "warn").mockImplementation(() => {});
     const message = reportPasswordSignIn(config, { status: 401, code: "invalid_api_key", message: "Invalid API key" });
 
@@ -96,6 +97,16 @@ describe("CRM authentication diagnostics", () => {
     for (const value of [key, "fixture-password", "fixture-token", "fixture-cookie"]) {
       expect(JSON.stringify(log.mock.calls)).not.toContain(value);
     }
+  });
+
+  it("omits the project host and key fingerprint from failure logs by default", () => {
+    vi.stubEnv("CRM_AUTH_DIAGNOSTICS", "");
+    const log = vi.spyOn(console, "warn").mockImplementation(() => {});
+    reportPasswordSignIn(config, { status: 401, code: "invalid_api_key", message: "Invalid API key" });
+    expect(log).toHaveBeenCalledWith("[crm-auth] password_sign_in_failed", {
+      status: 401, code: "invalid_api_key", message: "Invalid API key",
+    });
+    expect(JSON.stringify(log.mock.calls)).not.toContain(fingerprint);
   });
 
   it("logs a successful sign-in's fingerprint only when enabled", () => {

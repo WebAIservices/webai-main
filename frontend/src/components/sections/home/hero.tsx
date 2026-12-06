@@ -24,7 +24,7 @@ export function HomeHero() {
             that drive <span className="text-brand">business growth.</span>
           </h1>
           <div className="mt-6 flex flex-wrap gap-2.5 sm:gap-3">
-            <CtaLink href="/get-quote" size="md" className="h-11 px-3 sm:px-4">Start your project</CtaLink>
+            <CtaLink href="/get-quote" size="md" className="h-11 px-3 sm:px-4">Get a Quote</CtaLink>
             <CtaLink href="/portfolio" size="md" variant="outline" className="h-11 px-3 sm:px-4">
               Explore our work
             </CtaLink>
@@ -50,7 +50,7 @@ export function HomeHero() {
             <SystemDiagram />
             <figcaption className="mt-2.5 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
               <span className="font-medium text-foreground">Everything you need, one team.</span>{" "}
-              Hover a block to see how it connects.
+              Hover or tap a block to see how it connects.
             </figcaption>
           </figure>
         </div>

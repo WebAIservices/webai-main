@@ -29,8 +29,10 @@ function requireInternalKey(req: Request, res: Response, next: NextFunction) {
 internalRouter.use(requireInternalKey);
 
 const rateLimitInput = z.object({
-  bucket: z.enum(["login", "reset"]),
-  ip: z.string().min(1).max(100),
+  /** `*-account` buckets are keyed by the normalised email address, the others by client IP. */
+  bucket: z.enum(["login", "reset", "login-account", "reset-account"]),
+  /** Client IP or normalised email. Only a salted hash is stored. */
+  ip: z.string().min(1).max(320),
   windowSeconds: z.number().int().min(1).max(86_400),
   max: z.number().int().min(1).max(1000),
 });
@@ -40,6 +42,7 @@ internalRouter.post(
   "/rate-limit",
   route(async (req) => {
     const d = rateLimitInput.parse(body(req));
-    return ok(await rateLimit(`${d.bucket}:${hashIp(d.ip)}`, { windowSeconds: d.windowSeconds, max: d.max }));
+    const subject = d.bucket.endsWith("-account") ? d.ip.trim().toLowerCase() : d.ip;
+    return ok(await rateLimit(`${d.bucket}:${hashIp(subject)}`, { windowSeconds: d.windowSeconds, max: d.max }));
   }),
 );

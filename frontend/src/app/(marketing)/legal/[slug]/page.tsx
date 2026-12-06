@@ -8,6 +8,7 @@ import { Container, Section } from "@/components/marketing/primitives";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { getLegalPage, legalPages } from "@/content/legal";
 import { markdownToPortableText, tableOfContents } from "@/lib/content/markdown";
+import { withSocial } from "@/lib/seo/metadata";
 
 export async function generateStaticParams() {
   return legalPages.map((p) => ({ slug: p.slug }));
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/legal/[slug]">): 
   const { slug } = await params;
   const page = getLegalPage(slug);
   if (!page) return {};
-  return { title: page.title, description: page.summary, alternates: { canonical: `/legal/${slug}` } };
+  return withSocial({ title: page.title, description: page.summary, alternates: { canonical: `/legal/${slug}` } });
 }
 
 export default function LegalPage(props: PageProps<"/legal/[slug]">) {

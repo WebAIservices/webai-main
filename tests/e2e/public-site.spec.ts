@@ -6,7 +6,7 @@ test.describe("public website", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Let's build digital experiences");
-    const cta = page.getByRole("link", { name: /Start your project/ });
+    const cta = page.getByRole("main").getByRole("link", { name: "Get a Quote", exact: true }).first();
     await expect(cta).toHaveAttribute("href", "/get-quote");
     await expect(cta).toBeInViewport({ ratio: 1 });
     await expect(page.getByText("From high-performance websites to scalable software", { exact: false })).toHaveCount(0);
@@ -17,7 +17,7 @@ test.describe("public website", () => {
     await expect(architecture.locator("[data-packet]")).toHaveCount(7);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(architecture.locator("[data-packet]")).toHaveCount(0);
-    await architecture.getByRole("group", { name: /^API layer/ }).focus();
+    await architecture.getByRole("group", { name: /^Core services/ }).focus();
     await expect(architecture.locator('[data-edge][stroke-width="2.2"]')).toHaveCount(6);
   });
 
@@ -66,10 +66,74 @@ test.describe("public website", () => {
     }).toPass({ timeout: 8000 });
     const banner = nav.getByRole("link", { name: /Zafiro Indio/ });
     await expect(banner).toBeVisible();
-    await expect(banner).toHaveAttribute("href", "/portfolio/zafiroindio");
+    // Projects link straight to the live site, in a new tab.
+    await expect(banner).toHaveAttribute("href", "https://zafiroindio.com/");
+    await expect(banner).toHaveAttribute("target", "_blank");
+    await expect(banner).toHaveAttribute("rel", /noopener/);
     await portfolio.click();
     await expect(page).toHaveURL(/\/portfolio$/);
     await expect(portfolio).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("old project detail URLs redirect permanently to the live project", async ({ request }) => {
+    for (const [slug, target] of [["zafiroindio", "https://zafiroindio.com/"], ["codeinterview", "https://codeinterview-anant.vercel.app"]]) {
+      const res = await request.get(`/portfolio/${slug}`, { maxRedirects: 0 });
+      expect(res.status()).toBe(308);
+      expect(res.headers()["location"]).toBe(target);
+    }
+    expect((await request.get("/portfolio/does-not-exist", { maxRedirects: 0 })).status()).toBe(404);
+  });
+
+  test("the home slideshow can be paused and driven from the keyboard", async ({ page }) => {
+    await page.goto("/");
+    const carousel = page.locator("section#work");
+    await carousel.scrollIntoViewIfNeeded();
+    const dots = carousel.getByRole("group", { name: "Choose a project" }).getByRole("button");
+    const current = carousel.getByRole("group", { name: "Choose a project" }).locator('[aria-current="true"]');
+    await expect(current).toHaveCount(1);
+
+    const pause = carousel.getByRole("button", { name: "Pause slideshow" });
+    await pause.click();
+    await expect(carousel.getByRole("button", { name: "Play slideshow" })).toHaveAttribute("aria-pressed", "true");
+    const pausedOn = await current.getAttribute("aria-label");
+    await page.waitForTimeout(3000); // longer than one 2.4 s autoplay step
+    await expect(current).toHaveAttribute("aria-label", pausedOn!);
+
+    // Arrow keys move between projects; the change is announced only because the visitor made it.
+    await dots.first().focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(current).not.toHaveAttribute("aria-label", pausedOn!);
+    const live = carousel.locator('[aria-live="polite"]');
+    await expect(live).toHaveText(/^Project \d+ of \d+: /);
+
+    await carousel.getByRole("button", { name: "Play slideshow" }).click();
+    await expect(carousel.getByRole("button", { name: "Pause slideshow" })).toBeVisible();
+  });
+
+  test("animated sections are readable before JavaScript runs", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    const opacityOf = (selector: string) => page.locator(selector).first().evaluate((el) => {
+      let node: Element | null = el;
+      let opacity = 1;
+      while (node) {
+        opacity *= Number(getComputedStyle(node).opacity);
+        node = node.parentElement;
+      }
+      return opacity;
+    });
+    // CSS entrance animations may run without JavaScript; they must end fully visible.
+    const settle = () => page.evaluate(() => Promise.all(document.getAnimations()
+      .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+      .map((a) => a.finished)));
+    await page.goto("/");
+    await settle();
+    expect(await opacityOf("#home-studio-title")).toBe(1);
+    expect(await opacityOf("#home-work-title")).toBe(1);
+    await page.goto("/portfolio");
+    await settle();
+    expect(await opacityOf('ul[aria-label="Projects"] h2')).toBe(1);
+    await context.close();
   });
 
   test("unknown taxonomy slugs return a real 404", async ({ request }) => {
@@ -110,6 +174,9 @@ test.describe("forms", () => {
     await expect(header.getByRole("link", { name: /^Contact/i })).toHaveCount(0);
     await expect(footer.getByRole("link", { name: /^Contact/i })).toHaveCount(0);
     await expect(footer.getByRole("link", { name: "Get a Quote", exact: true })).toHaveAttribute("href", "/get-quote");
+    // In `next dev`, a click that lands while the first page is still streaming can leave that page's
+    // <title>/canonical in <head> (not seen in production builds). Navigate once the page has loaded.
+    await page.waitForLoadState("networkidle");
     await header.getByRole("link", { name: "Get a Quote", exact: true }).click();
     await expect(page).toHaveURL(/\/get-quote$/);
     const intro = page.getByRole("heading", { level: 1, name: "Let’s connect." });
@@ -121,7 +188,10 @@ test.describe("forms", () => {
     expect(formHeadingBox!.x).toBeGreaterThan(introBox!.x + introBox!.width);
     expect(formHeadingBox!.y).toBeCloseTo(introBox!.y, 0);
     await expect(page.getByRole("form", { name: "Project enquiry" })).toHaveCount(1);
+    // Exactly one canonical once client-side navigation has replaced the previous page's metadata.
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/get-quote$/);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", /\/get-quote$/);
   });
 
   test("the enquiry form has five fields and shows accessible validation errors", async ({ page }) => {

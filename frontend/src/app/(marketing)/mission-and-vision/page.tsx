@@ -4,12 +4,13 @@ import { Container, Eyebrow, RuledPoints, Section, SectionHeader } from "@/compo
 import { FinalCta } from "@/components/sections/final-cta";
 import { siteConfig } from "@agency/shared/config/site";
 import { mission, principles, vision } from "@/content/company";
+import { withSocial } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Mission & Vision",
   description: `The mission, vision and working principles behind ${siteConfig.name}: honest estimates, ownership of outcomes, documentation and simplicity.`,
   alternates: { canonical: "/mission-and-vision" },
-};
+});
 
 export default function MissionVisionPage() {
   return (

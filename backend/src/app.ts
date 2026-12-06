@@ -1,18 +1,25 @@
+// Environment first, then error monitoring, before anything else is loaded.
+import "@/env";
+import { captureServerError } from "@/instrument";
 import cors from "cors";
 import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
 import { env } from "@/env";
 import { errors, fail, send } from "@/lib/api/response";
 import { authenticate } from "@/lib/auth/session";
+import { trustedProxyHops } from "@/lib/security/request";
 import { crmRouter } from "@/routes/crm";
 import { internalRouter } from "@/routes/internal";
 import { publicRouter } from "@/routes/public";
 
+/** Re-exported for the single-process production server (frontend/production-server.mjs). */
+export { resolveForwardedClientIp } from "@/lib/security/request";
+
 export function createApp() {
   const app = express();
   app.disable("x-powered-by");
-  // Behind one proxy hop (Render/Railway/Fly/Vercel rewrites): trust its X-Forwarded-For only.
-  app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS ?? 1));
+  // Behind one reverse proxy (Enhance's web server): trust only the X-Forwarded-For entry it appends.
+  app.set("trust proxy", trustedProxyHops());
 
   // JSON-only API: nothing may be loaded or framed from its responses.
   app.use(
@@ -48,6 +55,7 @@ export function createApp() {
     if (type === "entity.too.large") return send(res, fail(413, "payload_too_large", "The request body is too large."));
     if (type === "entity.parse.failed") return send(res, errors.badRequest("The JSON body could not be parsed."));
     console.error("[api] unhandled", error);
+    captureServerError(error);
     send(res, errors.internal());
   };
   app.use(onError);

@@ -3,13 +3,14 @@ import { PageHero } from "@/components/marketing/page-hero";
 import { Container, CtaLink, RuledPoints, Section, SectionHeader } from "@/components/marketing/primitives";
 import { FinalCta } from "@/components/sections/final-cta";
 import { differentiators } from "@/content/company";
+import { withSocial } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Why Choose Us",
   description:
     "Tailored solutions, scalable architecture, clean code, transparent process, security, performance, flexible engagement and long-term support.",
   alternates: { canonical: "/why-choose-us" },
-};
+});
 
 const notPromises = [
   "Inflated statistics, borrowed logos or invented testimonials",

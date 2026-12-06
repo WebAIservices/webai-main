@@ -10,6 +10,7 @@ import { TechIcon } from "@/components/marketing/tech-icon";
 import { FinalCta } from "@/components/sections/final-cta";
 import { serviceTitle, technologyCategories, technologyIndex } from "@agency/shared/content/taxonomy";
 import { getProjectsFor, getTechnology } from "@/lib/content";
+import { withSocial } from "@/lib/seo/metadata";
 
 export async function generateStaticParams() {
   return technologyIndex.map((t) => ({ slug: t.slug }));
@@ -19,12 +20,12 @@ export async function generateMetadata({ params }: PageProps<"/technologies/[slu
   const { slug } = await params;
   const tech = await getTechnology(slug);
   if (!tech) return {};
-  return {
+  return withSocial({
     title: tech.seo.title,
     description: tech.seo.description,
     alternates: { canonical: `/technologies/${slug}` },
     openGraph: { title: tech.seo.title, description: tech.seo.description, url: `/technologies/${slug}` },
-  };
+  });
 }
 
 export default function TechnologyPage(props: PageProps<"/technologies/[slug]">) {

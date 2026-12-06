@@ -4,12 +4,13 @@ import { TeamCard } from "@/components/marketing/team-card";
 import { FinalCta } from "@/components/sections/final-cta";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { siteConfig } from "@agency/shared/config/site";
+import { withSocial } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Our Team",
   description: `Meet the founding team of ${siteConfig.name}: engineering, client partnerships and operations — the people who will work on your project.`,
   alternates: { canonical: "/team" },
-};
+});
 
 export default function TeamPage() {
   return (

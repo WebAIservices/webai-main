@@ -3,13 +3,14 @@ import { PageHero } from "@/components/marketing/page-hero";
 import { Container, CtaLink, Section } from "@/components/marketing/primitives";
 import { FinalCta } from "@/components/sections/final-cta";
 import { processSteps } from "@/content/company";
+import { withSocial } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Our Development Methodology",
   description:
     "Our seven-phase software delivery methodology: discovery, architecture, UI/UX design, development, QA, deployment and continuous improvement.",
   alternates: { canonical: "/methodology" },
-};
+});
 
 export default function MethodologyPage() {
   return (

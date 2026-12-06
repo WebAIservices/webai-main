@@ -10,9 +10,11 @@ const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
  * site key is configured — the server then relies on honeypot, timing and
  * rate limits, and says so in its logs.
  */
-export function HumanCheck({ onToken, widgetRef }: {
+export function HumanCheck({ onToken, widgetRef, action }: {
   onToken: (token: string | undefined) => void;
   widgetRef?: Ref<TurnstileInstance | undefined>;
+  /** Must match the API's form name so the server can check the token's action. */
+  action: "quote" | "contact" | "careers";
 }) {
   if (!siteKey) return null;
   return (
@@ -22,7 +24,7 @@ export function HumanCheck({ onToken, widgetRef }: {
       onSuccess={(token) => onToken(token)}
       onExpire={() => onToken(undefined)}
       onError={() => onToken(undefined)}
-      options={{ theme: "light", size: "flexible", appearance: "interaction-only" }}
+      options={{ theme: "light", size: "flexible", appearance: "interaction-only", action }}
     />
   );
 }

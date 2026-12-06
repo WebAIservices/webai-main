@@ -11,6 +11,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { industryName, serviceGroups, serviceIndex, serviceTitle } from "@agency/shared/content/taxonomy";
 import { getProjectsFor, getService, getServices } from "@/lib/content";
 import { serviceJsonLd } from "@/lib/seo/structured-data";
+import { withSocial } from "@/lib/seo/metadata";
 
 export async function generateStaticParams() {
   return serviceIndex.map((s) => ({ slug: s.slug }));
@@ -20,12 +21,12 @@ export async function generateMetadata({ params }: PageProps<"/services/[slug]">
   const { slug } = await params;
   const service = await getService(slug);
   if (!service) return {};
-  return {
+  return withSocial({
     title: service.seo.title,
     description: service.seo.description,
     alternates: { canonical: `/services/${slug}` },
     openGraph: { title: service.seo.title, description: service.seo.description, url: `/services/${slug}` },
-  };
+  });
 }
 
 export default function ServicePage(props: PageProps<"/services/[slug]">) {

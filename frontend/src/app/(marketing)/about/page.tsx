@@ -6,12 +6,13 @@ import { TeamCard } from "@/components/marketing/team-card";
 import { FinalCta } from "@/components/sections/final-cta";
 import { siteConfig } from "@agency/shared/config/site";
 import { mission, principles, vision } from "@/content/company";
+import { withSocial } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "About Us",
   description: `${siteConfig.name} is a founder-led software studio building websites, applications and AI systems for businesses worldwide. Meet the team and how we work.`,
   alternates: { canonical: "/about" },
-};
+});
 
 export default function AboutPage() {
   return (

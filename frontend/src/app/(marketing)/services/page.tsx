@@ -7,13 +7,14 @@ import { Container, CtaLink, Section } from "@/components/marketing/primitives";
 import { FinalCta } from "@/components/sections/final-cta";
 import { serviceGroups, serviceIndex } from "@agency/shared/content/taxonomy";
 import { getServices } from "@/lib/content";
+import { withSocial } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Software Development Services",
   description:
     "Website, web application, mobile, SaaS and MVP development, practical AI solutions, and the design, cloud, QA and support work that keeps software healthy.",
   alternates: { canonical: "/services" },
-};
+});
 
 export default async function ServicesPage() {
   const services = await getServices();

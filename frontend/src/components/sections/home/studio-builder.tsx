@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
-import { Check, Lock, Star } from "lucide-react";
+import { Check, Lock } from "lucide-react";
 import { ArrowLink, Container, Eyebrow } from "@/components/marketing/primitives";
+import { usePageVisible } from "@/hooks/use-page-visible";
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------ */
@@ -63,8 +65,11 @@ const PIECES: Piece[] = [
 export function StudioBuilder({ name }: { name: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const inView = useInView(rootRef, { amount: 0.1 });
-  const seen = useInView(rootRef, { amount: 0.3, once: true });
+  const pageVisible = usePageVisible();
+  const revealState = useScrollReveal(rootRef);
   const reduceMotion = Boolean(useReducedMotion());
+  // Looping motion runs only while the section is on screen and the tab is visible.
+  const animating = inView && pageVisible && !reduceMotion;
 
   const [cycle, setCycle] = useState(0);
   const [assembledState, setAssembled] = useState(false);
@@ -76,7 +81,7 @@ export function StudioBuilder({ name }: { name: string }) {
   const theme = THEMES[themeIdx];
 
   useEffect(() => {
-    if (reduceMotion || !inView) return;
+    if (!animating) return;
     const timers: number[] = [];
     const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
     at(0, () => {
@@ -93,17 +98,16 @@ export function StudioBuilder({ name }: { name: string }) {
     });
     at(T_CYCLE, () => setCycle((c) => c + 1));
     return () => timers.forEach((t) => window.clearTimeout(t));
-  }, [cycle, inView, reduceMotion]);
+  }, [cycle, animating]);
 
   const vars = { "--accent": theme.accent, "--accent-soft": theme.soft } as CSSProperties;
-  const reveal = (delay: number) =>
-    reduceMotion
-      ? {}
-      : {
-          initial: { opacity: 0, y: 18, filter: "blur(6px)" },
-          animate: seen ? { opacity: 1, y: 0, filter: "blur(0px)" } : undefined,
-          transition: { duration: 0.7, delay, ease: EASE },
-        };
+  // Visible in the server HTML; hidden only after hydration while still below the fold.
+  const hideText = revealState.hidden && !reduceMotion;
+  const reveal = (delay: number) => ({
+    initial: false as const,
+    animate: hideText ? { opacity: 0, y: 18, filter: "blur(6px)" } : { opacity: 1, y: 0, filter: "blur(0px)" },
+    transition: hideText || !revealState.animate || reduceMotion ? { duration: 0 } : { duration: 0.7, delay, ease: EASE },
+  });
 
   return (
     <div ref={rootRef} style={vars} className="relative isolate">
@@ -112,12 +116,12 @@ export function StudioBuilder({ name }: { name: string }) {
         <div className="absolute inset-0 bg-[radial-gradient(rgb(15_23_42/0.07)_1px,transparent_1px)] bg-[size:22px_22px] [mask-image:radial-gradient(ellipse_70%_75%_at_70%_50%,black,transparent)]" />
         <motion.div
           className="absolute top-[8%] right-[6%] size-[28rem] rounded-full bg-[color-mix(in_oklab,var(--accent)_16%,transparent)] blur-[90px] transition-colors duration-1000"
-          animate={reduceMotion ? undefined : { x: [0, -50, 0], y: [0, 30, 0], scale: [1, 1.12, 1] }}
+          animate={animating ? { x: [0, -50, 0], y: [0, 30, 0], scale: [1, 1.12, 1] } : undefined}
           transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
         />
         <motion.div
           className="absolute bottom-[-10%] left-[30%] size-[22rem] rounded-full bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] blur-[90px] transition-colors duration-1000"
-          animate={reduceMotion ? undefined : { x: [0, 60, 0], y: [0, -30, 0] }}
+          animate={animating ? { x: [0, 60, 0], y: [0, -30, 0] } : undefined}
           transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
         />
       </div>
@@ -125,7 +129,8 @@ export function StudioBuilder({ name }: { name: string }) {
       <Container>
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
           {/* ---------- Text ---------- */}
-          <div className="relative z-10">
+          {/* CSS entrance (no JavaScript needed); below-the-fold text is then revealed on scroll by Motion. */}
+          <div className="relative z-10 duration-700 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:fill-mode-backwards">
             <motion.div {...reveal(0)}>
               <Eyebrow>The studio</Eyebrow>
             </motion.div>
@@ -151,9 +156,9 @@ export function StudioBuilder({ name }: { name: string }) {
                     strokeWidth="5"
                     strokeLinecap="round"
                     className="opacity-35 transition-[stroke] duration-700"
-                    initial={reduceMotion ? false : { pathLength: 0 }}
-                    animate={seen || reduceMotion ? { pathLength: 1 } : undefined}
-                    transition={{ duration: 1, delay: 0.6, ease: EASE }}
+                    initial={false}
+                    animate={{ pathLength: hideText ? 0 : 1 }}
+                    transition={hideText || !revealState.animate || reduceMotion ? { duration: 0 } : { duration: 1, delay: 0.6, ease: EASE }}
                   />
                 </svg>
               </span>
@@ -195,6 +200,7 @@ export function StudioBuilder({ name }: { name: string }) {
                 live={live}
                 cycle={cycle}
                 reduceMotion={reduceMotion}
+                animating={animating}
               />
             </div>
           </div>
@@ -213,11 +219,14 @@ function BuilderCanvas({
   live,
   cycle,
   reduceMotion,
+  animating,
 }: {
   assembled: boolean;
   live: boolean;
   cycle: number;
   reduceMotion: boolean;
+  /** False while off-screen or the tab is hidden: looping floats stop. */
+  animating: boolean;
 }) {
   return (
     <div className="relative size-full">
@@ -253,8 +262,8 @@ function BuilderCanvas({
       {/* Pieces live in the browser body's coordinate space */}
       <div className="absolute inset-x-0 bottom-0" style={{ top: CHROME }}>
         {PIECES.map((p, i) => (
-          <PieceShell key={p.id} piece={p} index={i} assembled={assembled} reduceMotion={reduceMotion}>
-            <PieceFace id={p.id} live={live} />
+          <PieceShell key={p.id} piece={p} index={i} assembled={assembled} reduceMotion={reduceMotion} animating={animating}>
+            <PieceFace id={p.id} live={live} animating={animating} />
           </PieceShell>
         ))}
       </div>
@@ -296,8 +305,8 @@ function BuilderCanvas({
             transition={{ type: "spring", stiffness: 160, damping: 18 }}
           >
             <motion.div
-              animate={reduceMotion ? undefined : { y: [0, -8, 0] }}
-              transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+              animate={animating ? { y: [0, -8, 0] } : { y: 0 }}
+              transition={animating ? { duration: 3.4, repeat: Infinity, ease: "easeInOut" } : { duration: 0.3 }}
               className="w-[118px] rounded-[22px] border-[3px] border-slate-900 bg-white p-2 shadow-[0_30px_60px_-24px_rgb(15_23_42/0.45)]"
             >
               <div className="mx-auto mb-2 h-1 w-8 rounded-full bg-slate-200" />
@@ -328,10 +337,9 @@ function BuilderCanvas({
             exit={{ opacity: 0, scale: 0.7 }}
             transition={{ type: "spring", stiffness: 300, damping: 18, delay: 0.3 }}
           >
-            <Star className="size-3.5 fill-amber-400 text-amber-400" />
             <span className="text-xs font-semibold text-slate-800">Live</span>
             <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-70" />
+              <span className={cn("absolute inline-flex size-full rounded-full bg-emerald-400 opacity-70", animating && "animate-ping")} />
               <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
             </span>
           </motion.div>
@@ -346,12 +354,14 @@ function PieceShell({
   index,
   assembled,
   reduceMotion,
+  animating,
   children,
 }: {
   piece: Piece;
   index: number;
   assembled: boolean;
   reduceMotion: boolean;
+  animating: boolean;
   children: ReactNode;
 }) {
   const isNav = piece.id === "nav";
@@ -376,9 +386,9 @@ function PieceShell({
       {/* gentle float while scattered */}
       <motion.div
         className="relative size-full"
-        animate={!assembled && !reduceMotion ? { y: [0, -9, 0] } : { y: 0 }}
+        animate={!assembled && animating ? { y: [0, -9, 0] } : { y: 0 }}
         transition={
-          !assembled ? { duration: 2.6 + index * 0.3, repeat: Infinity, ease: "easeInOut" } : { duration: 0.3 }
+          !assembled && animating ? { duration: 2.6 + index * 0.3, repeat: Infinity, ease: "easeInOut" } : { duration: 0.3 }
         }
       >
         <div
@@ -440,7 +450,7 @@ function PieceShell({
 const accentBg = "bg-[var(--accent)] transition-colors duration-700";
 const softBg = "bg-[var(--accent-soft)] transition-colors duration-700";
 
-function PieceFace({ id, live }: { id: string; live: boolean }) {
+function PieceFace({ id, live, animating }: { id: string; live: boolean; animating: boolean }) {
   if (id === "nav") {
     return (
       <div className="flex h-full items-center justify-between border-b border-slate-100 px-5">
@@ -470,8 +480,8 @@ function PieceFace({ id, live }: { id: string; live: boolean }) {
         <div className="mt-3 flex gap-2">
           <motion.span
             className={cn("h-8 w-24 rounded-lg", accentBg)}
-            animate={live ? { scale: [1, 1.06, 1] } : { scale: 1 }}
-            transition={{ duration: 1.6, repeat: live ? Infinity : 0, ease: "easeInOut" }}
+            animate={live && animating ? { scale: [1, 1.06, 1] } : { scale: 1 }}
+            transition={{ duration: 1.6, repeat: live && animating ? Infinity : 0, ease: "easeInOut" }}
           />
           <span className="h-8 w-20 rounded-lg border border-slate-200" />
         </div>

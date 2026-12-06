@@ -6,18 +6,19 @@ import { FinalCta } from "@/components/sections/final-cta";
 import { siteConfig } from "@agency/shared/config/site";
 import { getProjects } from "@/lib/content";
 import { projectHref } from "@/lib/project-url";
+import { withSocial } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: { absolute: siteConfig.seo.defaultTitle },
   description:
     `${siteConfig.name} builds websites, web and mobile applications, SaaS products and practical AI systems for growing businesses in the US, UK, Europe, the Gulf and APAC.`,
   alternates: { canonical: "/" },
-};
+});
 
 export default async function HomePage() {
   const projects = await getProjects();
   const showcase = projects
-    // Home shows client websites only; founder projects (e.g. CodeInterview) stay on /portfolio.
+    // Home shows the live-website entries (kind "website-review"); founder projects such as CodeInterview stay on /portfolio.
     .filter((p) => p.images.length > 0 && p.kind !== "founder-project")
     .sort((a, b) => Number(b.featured) - Number(a.featured))
     .map((p) => ({

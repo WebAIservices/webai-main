@@ -80,25 +80,38 @@ export async function apiFetch<T>(path: string, init: { method?: string; query?:
   return json.data;
 }
 
+export type RateLimitBucket = "login" | "reset" | "login-account" | "reset-account";
+
 /**
  * Rate limit for the sign-in and password-reset forms (server-to-server call
- * to the API's internal endpoint). Fails open with a log line if the API is
- * down, since Supabase Auth applies its own limits as well.
+ * to the API's internal endpoint). `subject` is the client IP, or the
+ * normalised email for `*-account` buckets; the API stores only a salted hash.
+ *
+ * Fails open with a log line if the API is unreachable or refuses the call
+ * (for example INTERNAL_API_KEY missing), so an outage of the limiter never
+ * locks the team out of the CRM. Supabase Auth applies its own limits too.
  */
-export async function apiRateLimit(bucket: "login" | "reset", ip: string, opts: { windowSeconds: number; max: number }) {
+export async function apiRateLimit(
+  bucket: RateLimitBucket,
+  subject: string,
+  opts: { windowSeconds: number; max: number },
+): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
   try {
     const res = await fetch(`${API_URL}/internal/rate-limit`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Internal-Key": process.env.INTERNAL_API_KEY ?? "" },
-      body: JSON.stringify({ bucket, ip, ...opts }),
+      body: JSON.stringify({ bucket, ip: subject, ...opts }),
       cache: "no-store",
       signal: AbortSignal.timeout(5000),
     });
-    const json = (await res.json()) as ApiEnvelope<{ allowed: boolean }>;
-    if (json.ok) return { allowed: json.data.allowed };
-    console.error("[rate-limit] API refused", json.error.code);
+    const json = (await res.json()) as ApiEnvelope<{ allowed: boolean; retryAfter?: number }>;
+    if (json.ok) {
+      const retryAfter = typeof json.data.retryAfter === "number" ? json.data.retryAfter : opts.windowSeconds;
+      return { allowed: json.data.allowed, retryAfterSeconds: json.data.allowed ? 0 : retryAfter };
+    }
+    console.error("[rate-limit] API refused; allowing request", { bucket, code: json.error.code });
   } catch (error) {
-    console.error("[rate-limit] API unreachable", error);
+    console.error("[rate-limit] API unreachable; allowing request", { bucket, error: error instanceof Error ? error.name : "error" });
   }
-  return { allowed: true };
+  return { allowed: true, retryAfterSeconds: 0 };
 }

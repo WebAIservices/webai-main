@@ -20,7 +20,7 @@ plan, the decisions behind it, and the assumptions made where the brief left roo
 
 ## 2. Assumptions (documented decisions)
 
-1. **Temporary brand: "Tessera Labs"** (a tessera is one tile of a mosaic — products assembled from
+1. **Temporary brand: "Tessera Labs"** (historical: the site has since launched as **WebAIServices**) (a tessera is one tile of a mosaic — products assembled from
    well-made parts). Every brand string lives in `src/config/site.ts`. Run a trademark check before launch.
 2. **No contact details are invented.** Email, phone, social links and scheduling URL come from
    environment variables; anything unset is hidden, never faked.

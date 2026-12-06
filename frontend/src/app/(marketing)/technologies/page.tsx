@@ -6,13 +6,14 @@ import { TechIcon } from "@/components/marketing/tech-icon";
 import { FinalCta } from "@/components/sections/final-cta";
 import { technologyCategories } from "@agency/shared/content/taxonomy";
 import { getTechnologies } from "@/lib/content";
+import { withSocial } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Technology Stack",
   description:
     "The frontend, backend, mobile, database, cloud, platform and AI technologies we build with — chosen for maturity, maintainability and long-term support.",
   alternates: { canonical: "/technologies" },
-};
+});
 
 export default async function TechnologiesPage() {
   const technologies = await getTechnologies();

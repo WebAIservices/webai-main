@@ -2,27 +2,40 @@
 
 ## Overview
 
+Production (Hosting.com with Enhance) runs **one Node.js process** on port 3000:
+
 ```mermaid
 flowchart LR
-  Visitor[Visitor browser] -->|static HTML + RSC| Vercel[frontend: Next.js on Vercel]
-  Visitor -->|form POST /v1/*, CORS| API[backend: Express on Node host]
-  Team[Team browser] -->|cookies session| Vercel
-  Vercel -->|server actions, Bearer token| API
-  Vercel -->|sign-in session only| Supabase
-  Vercel -->|GROQ, tagged cache| Sanity[(Sanity Content Lake)]
+  Visitor[Visitor browser] -->|HTTPS| Enhance[Enhance reverse proxy]
+  Team[Team browser] -->|HTTPS, cookie session| Enhance
+  Enhance -->|HTTP :3000| Server[frontend/production-server.mjs]
+  subgraph Worker[One Node.js worker]
+    Server -->|/v1/*, /internal/*, /health| API[Express app from backend/dist/app.js]
+    Server -->|everything else, incl. /api/*| Next[Next.js]
+    Next -->|server actions: http://127.0.0.1:3000, Bearer token| API
+  end
+  Next -->|sign-in session only| Supabase
+  Next -->|GROQ, tagged cache| Sanity[(Sanity Content Lake)]
   API -->|supabase-js as user — RLS| Supabase[(Supabase Postgres + Auth)]
   API -->|secret key: forms, rate limits, invites| Supabase
-  API -->|transactional email| Resend
-  API -->|token verification| Turnstile[Cloudflare Turnstile]
-  Sanity -->|webhook → /api/revalidate| Vercel
+  API -.->|optional: email| Resend
+  API -.->|optional: token check| Turnstile[Cloudflare Turnstile]
+  API -.->|optional: errors| Sentry
+  Sanity -.->|webhook → /api/revalidate| Next
 ```
+
+No extra workers, background processes or Redis are needed: rate limits live in Postgres (in memory when Supabase is
+absent in development), post-response email runs in the same process, and every optional integration switches off
+when its variables are missing. Enhance limits processes and threads per container, which is why the build runs with
+`WEB_BUILD_SERIAL=1` and the API is not a second worker. In local development the two apps still run separately
+(`npm run dev`: Next.js on 3000, Express on 4000).
 
 The repository is an npm-workspaces monorepo with two deployable apps. `frontend` renders pages and the dashboard UI;
 `backend` (Express 5, port 4000) owns every write, every server secret and the business rules. `shared`
 (`@agency/shared`) holds what both need: Zod schemas, types, the permission matrix, site config, taxonomy, DTOs and
 demo members. Migrations stay in `supabase/` at the root.
 
-On Hosting.com, [the combined production server](DEPLOYMENT_GUIDE.md#hostingcom-mini-in-with-enhance) runs both apps in one Node.js worker on port 3000. It dispatches API paths directly to the existing Express app, with the remaining requests served by Next.js. Next.js calls Express over the same worker's loopback address for server-side requests.
+On Hosting.com, [the combined production server](DEPLOYMENT_GUIDE.md#hostingcom-mini-in-with-enhance) runs both apps in one Node.js worker on port 3000. It dispatches API paths directly to the existing Express app, with the remaining requests served by Next.js. Next.js calls Express over the same worker's loopback address for server-side requests. Before handing a request to Next.js it resolves the client IP with the API's proxy-hop rule and sets `x-webai-client-ip` (discarding any client-sent copy), so sign-in rate limits see the same address the API does. Importing `backend/dist/app.js` also loads the environment report and the optional Sentry setup.
 
 ## Rendering model
 
@@ -34,8 +47,12 @@ On Hosting.com, [the combined production server](DEPLOYMENT_GUIDE.md#hostingcom-
   show the App Shell instantly on navigation.
 - **Unknown taxonomy slugs** are rewritten by `frontend/src/proxy.ts` to a real 404 (not a soft 404).
 - **Dashboard and Studio** render per request (`connection()` marker in their layout/page).
-- **Client JavaScript** is limited to interaction: header menus, forms, filters, the hero diagram, the process
-  timeline, scroll reveals and dashboard controls. Everything else is Server Components.
+- **Client JavaScript** is limited to interaction: header menus, forms, filters, the hero diagram, the studio
+  animation, the portfolio slideshow, project cards and dashboard controls. Everything else is Server Components.
+- **Progressive enhancement:** animated content is visible in the server HTML. Scroll reveals
+  (`frontend/src/hooks/use-scroll-reveal.ts`) only hide content after hydration, and only while it is still below the
+  fold, so pages read correctly without JavaScript and hydration matches. Looping animations stop while off-screen or
+  while the tab is hidden (`use-page-visible.ts`), and respect reduced motion.
 
 ## Content layer
 
@@ -43,6 +60,11 @@ On Hosting.com, [the combined production server](DEPLOYMENT_GUIDE.md#hostingcom-
 and falls back to `src/content/*` when Sanity is unconfigured or returns nothing. Both sources produce the types in
 `src/types/content.ts` (paths relative to `frontend`). Blog bodies are Portable Text in Sanity; local articles are a
 markdown subset converted by `src/lib/content/markdown.ts`, so one renderer serves both.
+**Portfolio routing:** project cards, the home slideshow and the header teaser link straight to each project's live
+site (`projectHref()`: live URL, else source code), opening in a new tab. Old `/portfolio/<slug>` URLs answer with a
+permanent redirect (308) to the same target; unknown slugs are 404. Category pages (`/portfolio/category/<slug>`) stay.
+`/portfolio/case-studies` exists but is hidden from navigation and the sitemap and is `noindex` until projects have full
+write-ups. Each project's `kind` (`website-review`, `founder-project`, `client-project`, `concept`) is shown as a badge.
 `@agency/shared/content/taxonomy` is the single list of service, technology, industry and category slugs; navigation,
 sitemap, cross-links, CMS options, the 404 proxy and API validation derive from it.
 
@@ -90,7 +112,7 @@ loses a saved enquiry and is visible in the dashboard.
 | Static CSP (no nonces) | Nonces force every page to render dynamically; marketing pages stay static. See SECURITY.md |
 | CV links instead of file uploads | Removes an upload attack surface; can be replaced by Supabase Storage with signed URLs |
 | Typographic covers instead of mock screenshots | Projects without a public UI are never shown with fabricated imagery |
-| GSAP used once (hero diagram) | The brief asked for selective use; everything else uses Motion or CSS |
+| Motion and CSS only, no GSAP | The hero diagram's draw-in is a CSS `pathLength` animation, which also runs before hydration; one animation library is enough |
 
 ## Folder structure
 
@@ -99,7 +121,8 @@ frontend/src/
   app/(marketing)/   public pages (shared header/footer)      app/(auth)/, app/auth/confirm  sign-in & password
   app/dashboard/     CRM UI (per-request, noindex)            app/studio/ embedded Sanity Studio
   app/api/           draft-mode/*, revalidate (Sanity only)   proxy.ts  session refresh + 404 rewrites
-  components/        ui (shadcn), layout, marketing, sections, forms, dashboard, seo, animations
+  components/        ui (shadcn), layout, marketing, sections, forms, dashboard, seo
+  hooks/             use-page-visible, use-scroll-reveal
   content/           typed local content                      features/ server actions that call the API
   lib/               api (API client), supabase (session), sanity, auth, security, seo, content
 frontend/sanity/     Sanity schemas + seed                    frontend/scripts/ seed, screenshots

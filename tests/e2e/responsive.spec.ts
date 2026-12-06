@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const routes = ["/", "/services", "/services/ai-agents", "/portfolio", "/portfolio/codeinterview", "/blog", "/contact", "/get-quote", "/about"];
+const routes = ["/", "/services", "/services/ai-agents", "/portfolio", "/portfolio/category/business-websites", "/blog", "/contact", "/get-quote", "/about"];
 
 test.describe("mobile layout", () => {
   for (const route of routes) {
@@ -24,9 +24,10 @@ test.describe("mobile layout", () => {
     await page.goto("/portfolio");
     const firstProject = page.getByRole("list", { name: "Projects" }).getByRole("link").first();
     await expect(firstProject.getByRole("heading", { level: 2 })).toBeInViewport({ ratio: 1 });
-    const href = await firstProject.getAttribute("href");
-    await firstProject.tap();
-    await expect(page).toHaveURL((url) => url.pathname === href);
+    // Cards open the live project in a new tab; the test does not visit third-party sites.
+    await expect(firstProject).toHaveAttribute("href", /^https:\/\//);
+    await expect(firstProject).toHaveAttribute("target", "_blank");
+    await expect(firstProject).toHaveAttribute("rel", /noopener/);
   });
 
   test("mobile menu opens and navigates", async ({ page }) => {

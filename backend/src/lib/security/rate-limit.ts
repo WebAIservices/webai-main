@@ -9,15 +9,19 @@ import { getAdminClient } from "@/lib/supabase/admin";
 
 const memory = new Map<string, { count: number; resetAt: number }>();
 
-function memoryHit(key: string, windowSeconds: number, max: number): boolean {
+const MEMORY_MAX_KEYS = 10_000;
+
+function memoryHit(key: string, windowSeconds: number, max: number): { allowed: boolean; retryAfter: number } {
   const now = Date.now();
-  const entry = memory.get(key);
-  if (!entry || entry.resetAt < now) {
-    memory.set(key, { count: 1, resetAt: now + windowSeconds * 1000 });
-    return true;
+  let entry = memory.get(key);
+  if (!entry || entry.resetAt <= now) {
+    // Bound memory: drop expired windows before adding a key.
+    if (memory.size >= MEMORY_MAX_KEYS) for (const [k, v] of memory) if (v.resetAt <= now) memory.delete(k);
+    entry = { count: 0, resetAt: now + windowSeconds * 1000 };
+    memory.set(key, entry);
   }
   entry.count += 1;
-  return entry.count <= max;
+  return { allowed: entry.count <= max, retryAfter: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) };
 }
 
 export async function rateLimit(key: string, opts: { windowSeconds: number; max: number }): Promise<{ allowed: boolean; retryAfter: number }> {
@@ -35,5 +39,5 @@ export async function rateLimit(key: string, opts: { windowSeconds: number; max:
       console.error("[rate-limit] database limiter threw; falling back to memory", error);
     }
   }
-  return { allowed: memoryHit(key, opts.windowSeconds, opts.max), retryAfter: opts.windowSeconds };
+  return memoryHit(key, opts.windowSeconds, opts.max);
 }

@@ -6,12 +6,13 @@ import { NewsletterInline } from "@/components/forms/newsletter-inline";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { siteConfig } from "@agency/shared/config/site";
 import { getJobOpenings } from "@/lib/content";
+import { withSocial } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Careers",
-  description: `Open roles at ${siteConfig.name}. We hire engineers and designers who care about craft, clear communication and long-term ownership.`,
+  description: `Careers at ${siteConfig.name}: how we hire engineers and designers, how we work, and how to hear when a role opens.`,
   alternates: { canonical: "/careers" },
-};
+});
 
 const howWeWork = [
   { title: "Remote-first", description: "Written communication, clear ownership and overlap hours instead of constant meetings." },

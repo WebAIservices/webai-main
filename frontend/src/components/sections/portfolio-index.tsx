@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { Container, Section } from "@/components/marketing/primitives";
 import { ProjectCard3D } from "@/components/marketing/project-card-3d";
 import { projectHref } from "@/lib/project-url";
@@ -151,7 +150,7 @@ function PortfolioRoadmap({ tone = "soft" }: { tone?: "soft" | "paper" }) {
           <h2 className="type-h3 mt-4">Concept builds on our roadmap</h2>
           <p className="mt-3 text-[0.95rem] leading-relaxed text-muted-foreground">
             Demonstration projects we plan to build in public. They are listed here as plans, not as finished or client
-            work, and will get full write-ups once they exist.
+            work.
           </p>
         </div>
         <ul className="grid border-t border-border sm:grid-cols-2 lg:col-span-8">
@@ -169,15 +168,5 @@ function PortfolioRoadmap({ tone = "soft" }: { tone?: "soft" | "paper" }) {
         </ul>
       </Container>
     </Section>
-  );
-}
-
-export function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-foreground">
-      {children}
-      <ArrowUpRight className="size-3.5" aria-hidden="true" />
-      <span className="sr-only">(opens in a new tab)</span>
-    </a>
   );
 }

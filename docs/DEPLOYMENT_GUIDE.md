@@ -56,9 +56,13 @@ SUPABASE_SECRET_KEY=YOUR_SUPABASE_SECRET_KEY
 INTERNAL_API_KEY=YOUR_EXISTING_SERVER_ONLY_INTERNAL_API_KEY
 IP_HASH_SALT=YOUR_EXISTING_SERVER_ONLY_IP_HASH_SALT
 
+# Turnstile: see "Cloudflare Turnstile rollout" below before setting these.
+# NEXT_PUBLIC_TURNSTILE_SITE_KEY=YOUR_SITE_KEY
+# TURNSTILE_SECRET_KEY=YOUR_TURNSTILE_SECRET
+# TURNSTILE_REQUIRED=true
+# Optional error monitoring (startup never depends on it).
+# SENTRY_DSN=YOUR_SENTRY_DSN
 # Copy these if already configured.
-# NEXT_PUBLIC_TURNSTILE_SITE_KEY=YOUR_EXISTING_SITE_KEY
-# TURNSTILE_SECRET_KEY=YOUR_EXISTING_TURNSTILE_SECRET
 # NEXT_PUBLIC_SANITY_PROJECT_ID=YOUR_EXISTING_PROJECT_ID
 # NEXT_PUBLIC_SANITY_DATASET=production
 # NEXT_PUBLIC_SANITY_API_VERSION=2026-11-01
@@ -69,6 +73,33 @@ IP_HASH_SALT=YOUR_EXISTING_SERVER_ONLY_IP_HASH_SALT
 Match the public settings in both environments. Carry over any additional contact, legal name or CMS settings currently used by the site. The startup script sets the server-side `API_URL` to `http://127.0.0.1:3000` (or the configured `PORT`). The loopback URL keeps Next.js Server Actions and CRM requests inside the worker. Behind Enhance, the public site URL and the proxy's forwarded HTTPS scheme keep auth redirects on `https://webaiservices.com`. `TRUST_PROXY_HOPS=1` assumes Enhance is the single trusted hop immediately before Node. Confirm the hop count if the proxy chain differs.
 
 Email variables are optional for startup and enquiry storage. Existing delivery settings may be carried over if already in use.
+
+At startup the worker log lists configuration problems by variable name (values are never printed): `[env] … ` lines at error level for malformed values or missing production security settings (`INTERNAL_API_KEY`, `IP_HASH_SALT`), and at warning level for optional integrations that are off. They never stop the process. Fix every error-level line.
+
+The startup script also resolves each visitor's IP once, using `TRUST_PROXY_HOPS` exactly as Express does, and passes it to Next.js in a header it overwrites on every request. Sign-in and password-reset rate limits therefore cannot be bypassed with a forged `X-Forwarded-For`.
+
+### Cloudflare Turnstile rollout
+
+Turnstile protects the quote, contact and careers forms (the newsletter relies on rate limits). The API runs in one of four modes, chosen from its environment:
+
+| Mode | When | Effect |
+| --- | --- | --- |
+| `enforce` | `TURNSTILE_SECRET_KEY` set | Every protected submission needs a token that Cloudflare accepts, issued for an allowed hostname and the form's action (`quote`, `careers`). Cloudflare unreachable → 503 "try again". |
+| `monitor` | Production, no secret, `TURNSTILE_REQUIRED` unset | Submissions accepted; honeypot, timing and rate limits apply; a `[turnstile] NOT ENFORCED` warning is logged at most every 10 minutes. |
+| `misconfigured` | `TURNSTILE_REQUIRED=true`, no secret | Submissions rejected with 503. Protection was promised and is missing. |
+| `off` | Development and tests without a secret | Not checked. |
+
+1. **Cloudflare dashboard → Turnstile → Add widget.** Widget mode **Managed**. Hostnames: `webaiservices.com` and `www.webaiservices.com` (add `localhost` only on a separate development widget). Copy the site key and the secret key.
+2. **Build-time (site key).** Add `NEXT_PUBLIC_TURNSTILE_SITE_KEY='…'` to `$HOME/webaiservices-build.env` and deploy. The key is embedded in the browser bundle at build time, so a rebuild is required; a worker restart is not enough. Check that `/get-quote` shows the Turnstile widget.
+3. **Runtime (secret).** Only after the new build is live, add `TURNSTILE_SECRET_KEY` (and the same `NEXT_PUBLIC_TURNSTILE_SITE_KEY`) to the worker's Environment Variables and restart. Enforcement starts immediately. Order matters: a secret without a site key in the build rejects every submission, because browsers send no token.
+4. **Lock it in.** Set `TURNSTILE_REQUIRED=true` on the worker and restart, so a later loss of the secret fails loudly instead of silently dropping protection.
+5. **Verify manually.** Submit a labelled test enquiry from `/get-quote` in a normal browser window: it should succeed. Send the same JSON with `curl` and no `turnstileToken`: it should return 400 `spam_check_failed`. The worker log shows no `NOT ENFORCED` warning. If the site moves to another hostname, add it in Cloudflare or set `TURNSTILE_ALLOWED_HOSTNAMES` (comma-separated).
+
+Rollback: remove `TURNSTILE_REQUIRED` and `TURNSTILE_SECRET_KEY` from the worker and restart. Forms return to monitor mode; no rebuild is needed.
+
+### Optional error monitoring (Sentry)
+
+Set `SENTRY_DSN` on the worker to report unexpected API errors. It is optional, and a Sentry outage or a bad DSN never stops startup. Events carry the error, stack and route only: no request bodies, cookies, query strings, auth or IP headers, and no user details beyond an internal ID.
 
 ### Cutover
 
@@ -106,9 +137,9 @@ Run `npm run build` followed by `npm run test:hosting`. The smoke test starts th
 The CRM login action, Next.js session proxy and Express token verification read Supabase authentication settings from the worker at runtime. The worker's `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` take precedence over the legacy `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` names. Keep the same project and public values in the build file for browser configuration. Older builds could freeze the value in the Server Action during `next build`, so a worker restart alone could leave an older action using a revoked key. [Next.js environment variables](https://nextjs.org/docs/app/guides/environment-variables)
 
 1. In the website home folder, update `webaiservices-build.env` with the Supabase project URL and the publishable key that passed the direct REST check. Use UTF-8 with LF line endings for the shell-sourced file. The template above uses shell quotes.
-2. In **Advanced → Worker processes → active port-3000 worker → Environment Variables**, set the same URL and key. Paste plain values into the panel fields. Set `CRM_AUTH_DIAGNOSTICS=1` temporarily to log successful password sign-ins. Failed password sign-ins already log a safe result. The existing startup command and GitHub build command above apply.
+2. In **Advanced → Worker processes → active port-3000 worker → Environment Variables**, set the same URL and key. Paste plain values into the panel fields. Set `CRM_AUTH_DIAGNOSTICS=1` temporarily: it logs successful password sign-ins and adds the project host and key fingerprint to sign-in log lines. It is off by default; failed sign-ins always log the provider status and a recognized error code. The existing startup command and GitHub build command above apply.
 3. Deploy the approved revision in **Websites → webaiservices.com → GitHub**. Verify the latest successful deployment is that revision and both build steps completed. Confirm the active worker loaded the release from `deploys/current`. Restart it if it has yet to pick up the release or the runtime settings.
-4. Open `https://webaiservices.com/login` in a private browser window and sign in once. In **View logs**, find `[crm-auth] password_sign_in_succeeded` or `password_sign_in_failed`. Compare `projectHost` and the 12-character `keyFingerprint` with the tested project and key. A failure also includes the provider's HTTP status, recognized error code, and a sanitized message. A missing provider code appears as `null`. Turn off `CRM_AUTH_DIAGNOSTICS` after verification.
+4. Open `https://webaiservices.com/login` in a private browser window and sign in once. In **View logs**, find `[crm-auth] password_sign_in_succeeded` or `password_sign_in_failed`. With diagnostics on, compare `projectHost` and the 12-character `keyFingerprint` with the tested project and key. A failure also includes the provider's HTTP status, recognized error code, and a sanitized message. A missing provider code appears as `null`. Turn off `CRM_AUTH_DIAGNOSTICS` after verification.
 
 To print only fingerprints, run the following from the website's SSH shell. It compares the key in the build environment file with opaque publishable keys found in the currently deployed server chunks. The source file should contain the known-good key before the comparison. The fingerprint in the worker's login log identifies the exact key the SDK used.
 
@@ -205,16 +236,16 @@ Details for editors: [CMS_GUIDE.md](CMS_GUIDE.md).
 ## 3. Email (Resend)
 
 1. Add and verify your domain in Resend (DNS records via Cloudflare).
-2. On the API: `RESEND_API_KEY`, `EMAIL_FROM="Tessera Labs <hello@yourdomain.com>"`,
+2. On the API: `RESEND_API_KEY`, `EMAIL_FROM="WebAIServices <hello@yourdomain.com>"`,
    `SALES_NOTIFICATION_EMAILS=sales@yourdomain.com,anant@yourdomain.com`.
 3. Delivery outcomes are stored on each enquiry (`confirmation_email_status`, `notification_email_status`) and shown in
    Dashboard → Enquiries.
 
 ## 4. Cloudflare Turnstile
 
-Create a widget (Managed mode) for your domain → `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (web) and `TURNSTILE_SECRET_KEY`
-(API). Without
-them, forms rely on honeypot, timing and rate limits only.
+Create a widget (Managed mode) for your domain → `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (web, build time) and
+`TURNSTILE_SECRET_KEY` (API, runtime). Follow the order in [Cloudflare Turnstile rollout](#cloudflare-turnstile-rollout):
+site key first, then the secret, then `TURNSTILE_REQUIRED=true`.
 
 ## 5. API (Render / Railway / Fly)
 
@@ -251,13 +282,11 @@ them, forms rely on honeypot, timing and rate limits only.
 - `NEXT_PUBLIC_GA_MEASUREMENT_ID` — GA4 loads only after a visitor accepts analytics cookies.
 - Google Search Console: verify with the HTML-tag method → `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`; submit
   `https://yourdomain.com/sitemap.xml`.
-- Sentry: `NEXT_PUBLIC_SENTRY_DSN` on the web app and `SENTRY_DSN` on the API (events exclude cookies, headers,
-  bodies and user info).
+- Sentry (optional): `NEXT_PUBLIC_SENTRY_DSN` on the web app and `SENTRY_DSN` on the API (events exclude cookies,
+  sensitive headers, bodies, query strings and user details).
 
 ## 9. Before launch checklist
 
-- [ ] Replace the temporary brand in `shared/src/config/site.ts` and the logo
-      (`frontend/src/components/brand/logo.tsx`); run a trademark check.
 - [ ] Set real contact email/phone/scheduling URL (or leave empty to hide).
 - [ ] Have the legal pages reviewed (they are templates).
 - [ ] Review the CodeInterview landing page: it shows usage figures the portfolio does not repeat.

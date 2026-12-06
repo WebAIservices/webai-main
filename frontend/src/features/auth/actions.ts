@@ -7,6 +7,7 @@ import { absoluteUrl } from "@agency/shared/config/site";
 import { getSupabaseAuthConfig } from "@agency/shared/config/supabase";
 import { authMode, DEMO_COOKIE, demoMembers } from "@/lib/auth/session";
 import { apiRateLimit } from "@/lib/api/server";
+import { resolveClientIp } from "@/lib/security/client-ip";
 import { reportPasswordSignIn } from "@/lib/supabase/auth-diagnostics";
 import { getServerClient } from "@/lib/supabase/server";
 
@@ -22,8 +23,28 @@ function safeNext(value: FormDataEntryValue | null): string {
 }
 
 async function clientIp() {
-  const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? h.get("x-real-ip") ?? "unknown";
+  return resolveClientIp(await headers());
+}
+
+/*
+ * Two limits guard each form, both fixed windows that expire on their own:
+ * - per client IP, so one source cannot hammer many accounts;
+ * - per account (normalised email), so a botnet cannot spread guesses for
+ *   one account across many IPs.
+ * The per-account limit is looser than the per-IP one and never locks an
+ * account permanently, so an attacker can only delay a victim's sign-in for
+ * the remainder of the window, not lock them out. Supabase Auth applies its
+ * own limits on top. Messages never reveal whether an account exists.
+ */
+const LOGIN_WINDOW_SECONDS = 15 * 60;
+const LOGIN_MAX_PER_IP = 10;
+const LOGIN_MAX_PER_ACCOUNT = 20;
+const RESET_WINDOW_SECONDS = 60 * 60;
+const RESET_MAX_PER_IP = 5;
+const RESET_MAX_PER_ACCOUNT = 3;
+
+function minutes(seconds: number) {
+  return Math.max(1, Math.ceil(seconds / 60));
 }
 
 const credentials = z.object({
@@ -34,11 +55,19 @@ const credentials = z.object({
 export async function signIn(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const config = getSupabaseAuthConfig();
   if (!config) return { error: "Sign-in is not configured." };
-  const limit = await apiRateLimit("login", await clientIp(), { windowSeconds: 900, max: 10 });
-  if (!limit.allowed) return { error: "Too many attempts. Please wait 15 minutes and try again." };
+  const ipLimit = await apiRateLimit("login", await clientIp(), { windowSeconds: LOGIN_WINDOW_SECONDS, max: LOGIN_MAX_PER_IP });
+  if (!ipLimit.allowed) return { error: `Too many attempts. Please wait ${minutes(ipLimit.retryAfterSeconds)} minutes and try again.` };
 
   const parsed = credentials.safeParse({ email: formData.get("email"), password: formData.get("password") });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check your details." };
+
+  const accountLimit = await apiRateLimit("login-account", parsed.data.email, {
+    windowSeconds: LOGIN_WINDOW_SECONDS,
+    max: LOGIN_MAX_PER_ACCOUNT,
+  });
+  if (!accountLimit.allowed) {
+    return { error: `Too many attempts. Please wait ${minutes(accountLimit.retryAfterSeconds)} minutes and try again.` };
+  }
 
   const supabase = await getServerClient(config);
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
@@ -49,14 +78,19 @@ export async function signIn(_prev: AuthFormState, formData: FormData): Promise<
 
 export async function requestPasswordReset(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
   if (authMode() !== "supabase") return { error: "Password reset is not configured." };
-  const limit = await apiRateLimit("reset", await clientIp(), { windowSeconds: 3600, max: 5 });
+  const limit = await apiRateLimit("reset", await clientIp(), { windowSeconds: RESET_WINDOW_SECONDS, max: RESET_MAX_PER_IP });
   if (!limit.allowed) return { error: "Too many requests. Please try again later." };
   const email = z.string().trim().toLowerCase().pipe(z.email()).safeParse(formData.get("email"));
   if (!email.success) return { error: "Enter a valid email address." };
+  const sent = { message: "If that email belongs to a team account, a reset link is on its way." };
+  // Over the per-account limit: answer exactly as if a link was sent, so the
+  // response says nothing about the account, but do not send more email.
+  const accountLimit = await apiRateLimit("reset-account", email.data, { windowSeconds: RESET_WINDOW_SECONDS, max: RESET_MAX_PER_ACCOUNT });
+  if (!accountLimit.allowed) return sent;
   const supabase = await getServerClient();
   await supabase.auth.resetPasswordForEmail(email.data, { redirectTo: absoluteUrl("/auth/confirm?next=/auth/set-password") });
   // Same response whether or not the account exists.
-  return { message: "If that email belongs to a team account, a reset link is on its way." };
+  return sent;
 }
 
 const newPassword = z

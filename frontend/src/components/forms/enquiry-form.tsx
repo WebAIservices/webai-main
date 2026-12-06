@@ -132,7 +132,7 @@ export function EnquiryForm() {
       </Field>
       {humanCheckEnabled && (
         <div className="min-w-0 sm:col-span-2">
-          <HumanCheck onToken={setToken} widgetRef={humanCheck} />
+          <HumanCheck onToken={setToken} widgetRef={humanCheck} action="quote" />
         </div>
       )}
       {serverError && <div className="sm:col-span-2"><FormAlert>{serverError}</FormAlert></div>}

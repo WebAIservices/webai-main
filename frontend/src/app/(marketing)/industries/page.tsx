@@ -4,13 +4,14 @@ import { CtaLink } from "@/components/marketing/primitives";
 import { IndustriesSection } from "@/components/sections/home/industries";
 import { FinalCta } from "@/components/sections/final-cta";
 import { getIndustries } from "@/lib/content";
+import { withSocial } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "Industries We Serve",
   description:
     "Software for real estate, construction, healthcare, education, fintech, restaurants, retail, travel, logistics, manufacturing, SaaS and more.",
   alternates: { canonical: "/industries" },
-};
+});
 
 export default async function IndustriesPage() {
   const industries = await getIndustries();

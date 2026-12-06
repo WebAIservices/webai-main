@@ -12,17 +12,27 @@ const knownMessages = [
   ...configurationMessages, "Invalid login credentials", "Email not confirmed", "User not found", "User is banned",
 ];
 
-/** Logs the provider result without copying request data or arbitrary provider text. */
+/**
+ * Logs the provider result without copying request data or arbitrary provider text.
+ *
+ * Failures always log the provider status and a known error code. The project
+ * host and API-key fingerprint, and success lines, are diagnostics for
+ * troubleshooting a misconfigured deployment: they are only logged when
+ * CRM_AUTH_DIAGNOSTICS=1, which is off by default.
+ */
 export function reportPasswordSignIn(
   config: SupabaseAuthConfig,
   error: { status?: number; code?: string; message: string } | null,
 ): string | null {
-  if (!error && process.env.CRM_AUTH_DIAGNOSTICS !== "1") return null;
+  const diagnosticsOn = process.env.CRM_AUTH_DIAGNOSTICS === "1";
+  if (!error && !diagnosticsOn) return null;
 
-  const diagnostic = {
-    projectHost: new URL(config.url).hostname,
-    keyFingerprint: createHash("sha256").update(config.publishableKey).digest("hex").slice(0, 12),
-  };
+  const diagnostic = diagnosticsOn
+    ? {
+        projectHost: new URL(config.url).hostname,
+        keyFingerprint: createHash("sha256").update(config.publishableKey).digest("hex").slice(0, 12),
+      }
+    : {};
   if (!error) {
     console.info("[crm-auth] password_sign_in_succeeded", diagnostic);
     return null;

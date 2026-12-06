@@ -9,6 +9,7 @@ import { LinkGrid, RelatedProjects, TechChips } from "@/components/marketing/rel
 import { FinalCta } from "@/components/sections/final-cta";
 import { industryIndex, serviceTitle } from "@agency/shared/content/taxonomy";
 import { getIndustry, getProjectsFor } from "@/lib/content";
+import { withSocial } from "@/lib/seo/metadata";
 
 export async function generateStaticParams() {
   return industryIndex.map((i) => ({ slug: i.slug }));
@@ -18,12 +19,12 @@ export async function generateMetadata({ params }: PageProps<"/industries/[slug]
   const { slug } = await params;
   const industry = await getIndustry(slug);
   if (!industry) return {};
-  return {
+  return withSocial({
     title: industry.seo.title,
     description: industry.seo.description,
     alternates: { canonical: `/industries/${slug}` },
     openGraph: { title: industry.seo.title, description: industry.seo.description, url: `/industries/${slug}` },
-  };
+  });
 }
 
 export default function IndustryPage(props: PageProps<"/industries/[slug]">) {

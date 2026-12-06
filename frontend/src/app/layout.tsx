@@ -36,11 +36,11 @@ export const metadata: Metadata = {
   keywords: [...siteConfig.seo.keywords],
   authors: [{ name: siteConfig.name, url: siteConfig.url }],
   creator: siteConfig.name,
+  // No og:url here: pages inherit this, and each indexable page sets its own via withSocial().
   openGraph: {
     type: "website",
     siteName: siteConfig.name,
     locale: "en_US",
-    url: siteConfig.url,
   },
   twitter: {
     card: "summary_large_image",
@@ -69,9 +69,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="min-h-dvh">
-        <noscript>
-          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
-        </noscript>
         {children}
         <Toaster position="bottom-right" />
       </body>

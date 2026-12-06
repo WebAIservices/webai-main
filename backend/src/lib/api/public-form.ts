@@ -34,8 +34,17 @@ export async function guardPublicForm<S extends z.ZodType>(
   if (looksAutomated(data)) return { ok: false, reply: errors.spam() };
 
   if (opts.requireHuman !== false) {
-    const human = await verifyTurnstile(data.turnstileToken, ip);
-    if (!human.success) return { ok: false, reply: errors.spam() };
+    // The form name doubles as the Turnstile action the widget was rendered with.
+    const human = await verifyTurnstile(data.turnstileToken, ip, { action: opts.name });
+    if (!human.success) {
+      const unavailable = human.reason === "unavailable" || human.reason === "not_configured";
+      return {
+        ok: false,
+        reply: unavailable
+          ? errors.unavailable("We could not verify this submission right now. Please try again in a minute or email us.")
+          : errors.spam(),
+      };
+    }
   }
 
   return { ok: true, data, ipHash, userAgent: String(req.headers["user-agent"] ?? "").slice(0, 300) };

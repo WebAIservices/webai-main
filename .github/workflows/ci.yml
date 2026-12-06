@@ -20,6 +20,8 @@ jobs:
       - run: npm test
       - run: npm run test:db
       - run: npm run build
+      # Starts frontend/production-server.mjs (the Enhance start command) against the build above.
+      - run: npm run test:hosting
       - run: npm audit --omit=dev --audit-level=critical
 
   e2e:

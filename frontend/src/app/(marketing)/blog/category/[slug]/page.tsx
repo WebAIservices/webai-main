@@ -7,6 +7,7 @@ import { PageHero } from "@/components/marketing/page-hero";
 import { FinalCta } from "@/components/sections/final-cta";
 import { blogCategories, type BlogCategorySlug } from "@agency/shared/content/taxonomy";
 import { getPostsByCategory } from "@/lib/content";
+import { withSocial } from "@/lib/seo/metadata";
 
 export async function generateStaticParams() {
   return blogCategories.map((c) => ({ slug: c.slug }));
@@ -16,11 +17,11 @@ export async function generateMetadata({ params }: PageProps<"/blog/category/[sl
   const { slug } = await params;
   const category = blogCategories.find((c) => c.slug === slug);
   if (!category) return {};
-  return {
+  return withSocial({
     title: `${category.title} Articles`,
     description: category.description,
     alternates: { canonical: `/blog/category/${slug}` },
-  };
+  });
 }
 
 export default function BlogCategoryPage(props: PageProps<"/blog/category/[slug]">) {
