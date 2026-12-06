@@ -52,14 +52,7 @@ async function TechnologyPageContent({ params }: { params: PageProps<"/technolog
         eyebrow={category?.title ?? "Technology"}
         title={tech.hero.headline}
         lead={tech.hero.intro}
-        actions={
-          <>
-            <CtaLink href="/get-quote">Request a consultation</CtaLink>
-            <CtaLink href="/get-quote" variant="outline">
-              Get a quote
-            </CtaLink>
-          </>
-        }
+        actions={<CtaLink href="/get-quote">Get a quote</CtaLink>}
         aside={
           <div className="flex items-center gap-5 rounded-2xl border border-border bg-background p-7">
             <span className="grid size-16 shrink-0 place-items-center rounded-2xl border border-border">

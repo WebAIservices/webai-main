@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/marketing/page-skeleton";
 import { notFound } from "next/navigation";
-import { PageHero } from "@/components/marketing/page-hero";
-import { FinalCta } from "@/components/sections/final-cta";
-import { PortfolioListing } from "@/components/sections/portfolio-index";
-import { projectCategories, type ProjectCategorySlug } from "@agency/shared/content/taxonomy";
-import { getProjectsByCategory } from "@/lib/content";
+import { PortfolioCollection } from "@/components/sections/portfolio-index";
+import { projectCategories } from "@agency/shared/content/taxonomy";
+import { getProjects, getProjectsByCategory } from "@/lib/content";
 
 export async function generateStaticParams() {
   return projectCategories.map((c) => ({ slug: c.slug }));
@@ -42,20 +40,6 @@ async function PortfolioCategoryPageContent({ params }: { params: PageProps<"/po
   const { slug } = await params;
   const category = categoryOf(slug);
   if (!category) notFound();
-  const projects = await getProjectsByCategory(category.slug as ProjectCategorySlug);
-  return (
-    <>
-      <PageHero
-        crumbs={[
-          { label: "Portfolio", href: "/portfolio" },
-          { label: category.title, href: `/portfolio/category/${category.slug}` },
-        ]}
-        eyebrow="Portfolio"
-        title={category.title}
-        lead={`${projects.length} published ${projects.length === 1 ? "project" : "projects"} in this category.`}
-      />
-      <PortfolioListing projects={projects} />
-      <FinalCta />
-    </>
-  );
+  const projects = await getProjects();
+  return <PortfolioCollection projects={projects} category={category} />;
 }

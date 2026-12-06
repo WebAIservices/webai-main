@@ -5,6 +5,7 @@ import { projects } from "@/content/projects";
 import { services } from "@/content/services";
 import { industryIndex, serviceIndex, technologyIndex } from "@agency/shared/content/taxonomy";
 import { technologies } from "@/content/technologies";
+import { kindLabel } from "@/components/marketing/project-labels";
 
 const bannedClaims = /\b(\d+\+?\s*(years|clients|projects|countries)|award[- ]winning|world[- ]class|#1|number one|guarantee(d)?)\b/i;
 
@@ -58,7 +59,7 @@ describe("honesty guardrails", () => {
 
   it("labels every portfolio project and never presents founder work as client work", () => {
     for (const p of projects) {
-      expect(["founder-project", "client-project", "concept"]).toContain(p.kind);
+      expect(kindLabel[p.kind]).toBeTruthy();
       expect(p.kind).not.toBe("client-project");
       expect(p.outcomes).toEqual([]);
     }

@@ -5,11 +5,10 @@ import { technologyCategories, technologyIndex } from "@agency/shared/content/ta
 
 export function TechStackSection() {
   return (
-    <Section tone="ink">
+    <Section tone="ink" size="sm">
       <Container>
         <SectionHeader
           eyebrow="Technology"
-          index="05"
           title={
             <>
               A focused stack, chosen for the long run.

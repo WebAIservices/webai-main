@@ -41,11 +41,10 @@ export default async function HomePage() {
       <HomeIntro />
       <ServicesBento />
 
-      <Section id="work">
+      <Section id="work" size="sm">
         <Container>
           <SectionHeader
             eyebrow="Selected work"
-            index="03"
             title={
               <>
                 Real projects, <span className="text-muted-foreground">with the source code to prove it.</span>
@@ -77,11 +76,10 @@ export default async function HomePage() {
       <TechStackSection />
       <WhyUsSection points={differentiators} />
 
-      <Section tone="soft">
+      <Section tone="soft" size="sm">
         <Container>
           <SectionHeader
             eyebrow="Process"
-            index="07"
             title={
               <>
                 Seven phases, <span className="text-muted-foreground">no surprises.</span>
@@ -98,11 +96,10 @@ export default async function HomePage() {
       <TestimonialsSection testimonials={testimonials} />
 
       {posts.length > 0 && (
-        <Section tone="soft">
+        <Section tone="soft" size="sm">
           <Container>
             <SectionHeader
               eyebrow="Insights"
-              index="09"
               title={
                 <>
                   Notes from the studio <span className="text-muted-foreground">on building software well.</span>
@@ -123,7 +120,6 @@ export default async function HomePage() {
 
       <FaqSection
         faqs={faqs}
-        index="10"
         aside={
           <p className="leading-relaxed">
             Something else on your mind? <ArrowLink href="/get-quote">Ask us directly</ArrowLink>

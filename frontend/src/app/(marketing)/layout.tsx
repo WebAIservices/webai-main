@@ -3,16 +3,19 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { MotionProvider } from "@/components/providers/motion-provider";
 import { JsonLd } from "@/components/seo/json-ld";
-import { getFeaturedProjects } from "@/lib/content";
+import { getProjects } from "@/lib/content";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/structured-data";
 
 export default async function MarketingLayout({ children }: LayoutProps<"/">) {
-  const [featured] = await getFeaturedProjects();
+  const projects = await getProjects();
+  const featured = projects.find((project) => project.slug === "zafiroindio" && project.images.length > 0)
+    ?? projects.find((project) => project.slug !== "codeinterview" && project.images.length > 0);
   const teaser = featured
     ? {
         title: featured.title,
         tagline: featured.tagline,
         href: `/portfolio/${featured.slug}`,
+        label: featured.kind === "website-review" ? "Website review" : "Featured project",
         image: featured.images[0] ? { src: featured.images[0].src, alt: featured.images[0].alt } : undefined,
       }
     : undefined;

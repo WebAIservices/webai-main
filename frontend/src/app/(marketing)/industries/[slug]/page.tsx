@@ -51,14 +51,7 @@ async function IndustryPageContent({ params }: { params: PageProps<"/industries/
         eyebrow={industry.name}
         title={industry.hero.headline}
         lead={industry.hero.intro}
-        actions={
-          <>
-            <CtaLink href="/get-quote">Request a consultation</CtaLink>
-            <CtaLink href="/get-quote" variant="outline">
-              Get a quote
-            </CtaLink>
-          </>
-        }
+        actions={<CtaLink href="/get-quote">Get a quote</CtaLink>}
         aside={
           <div className="rounded-2xl border border-border bg-background p-7">
             <span className="grid size-12 place-items-center rounded-xl border border-border">

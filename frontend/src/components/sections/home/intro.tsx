@@ -1,5 +1,4 @@
 import { siteConfig } from "@agency/shared/config/site";
-import { Reveal } from "@/components/animations/reveal";
 import { ArrowLink, Container, Eyebrow, Section } from "@/components/marketing/primitives";
 
 const pillars = [
@@ -13,41 +12,35 @@ const pillars = [
 
 export function HomeIntro() {
   return (
-    <Section>
+    <Section size="none" aria-labelledby="home-studio-title" className="py-8 sm:py-10 lg:py-12">
       <Container>
-        <div className="grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <Eyebrow index="01">The studio</Eyebrow>
+        <div className="grid gap-y-4 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-end md:gap-x-10 lg:gap-x-14">
+          <div>
+            <Eyebrow>The studio</Eyebrow>
+            <h2 id="home-studio-title" className="type-h3 mt-3 max-w-[22ch] text-balance md:type-h2">
+              {siteConfig.name} is a <span className="whitespace-nowrap">founder-led</span> software studio.
+            </h2>
           </div>
-          <div className="lg:col-span-8">
-            <Reveal>
-              <p className="font-heading text-[clamp(1.6rem,1.2rem+1.6vw,2.6rem)] leading-[1.2] tracking-[-0.02em]">
-                {siteConfig.name} is a founder-led software studio. We design, build and look after websites, applications and
-                AI systems for businesses that want a technology partner —{" "}
-                <span className="text-muted-foreground">
-                  people who understand the problem, build it properly, and stay accountable after launch.
-                </span>
-              </p>
-            </Reveal>
-            <div className="mt-8">
+          <div>
+            <p className="type-lead max-w-[58ch] text-muted-foreground">
+              We design, build and look after websites, applications and AI systems for businesses that want a technology
+              partner — people who understand the problem, build it properly, and stay accountable after launch.
+            </p>
+            <div className="mt-4">
               <ArrowLink href="/about">How we work</ArrowLink>
             </div>
           </div>
         </div>
 
-        <dl className="mt-20 grid border-t border-border sm:grid-cols-2 lg:grid-cols-3">
-          {pillars.map((pillar, i) => (
-            <Reveal
+        <dl className="mt-8 grid border-t border-border sm:mt-10 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3 lg:gap-x-12">
+          {pillars.map((pillar) => (
+            <div
               key={pillar.title}
-              delay={(i % 3) * 0.06}
-              className="border-b border-border py-8 sm:pr-10 lg:[&:nth-last-child(-n+3)]:border-b-0"
+              className="border-b border-border py-4 sm:py-5 sm:[&:nth-last-child(-n+2)]:border-b-0 lg:[&:nth-last-child(-n+3)]:border-b-0"
             >
-              <dt className="flex items-baseline gap-3 font-heading text-[1.1rem] font-medium">
-                <span className="type-meta text-brand">{String(i + 1).padStart(2, "0")}</span>
-                {pillar.title}
-              </dt>
-              <dd className="mt-3 pl-8 text-[0.95rem] leading-relaxed text-muted-foreground">{pillar.text}</dd>
-            </Reveal>
+              <dt className="type-h4">{pillar.title}</dt>
+              <dd className="mt-1.5 max-w-sm text-sm leading-relaxed text-muted-foreground">{pillar.text}</dd>
+            </div>
           ))}
         </dl>
       </Container>

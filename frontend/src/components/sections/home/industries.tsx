@@ -13,11 +13,10 @@ export function IndustriesSection({
   showHeader?: boolean;
 }) {
   return (
-    <Section className={showHeader ? "border-t border-border" : undefined} size={showHeader ? "default" : "sm"}>
+    <Section className={showHeader ? "border-t border-border" : undefined} size="sm">
       <Container>
         {showHeader && <SectionHeader
           eyebrow="Industries"
-          index="04"
           title={
             <>
               Software shaped by how your industry actually works.

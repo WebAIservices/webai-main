@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, Inbox } from "lucide-react";
-import { PageHero } from "@/components/marketing/page-hero";
-import { Container, RuledPoints, Section, SectionHeader } from "@/components/marketing/primitives";
+import { ArrowUpRight } from "lucide-react";
+import { Container, RuledPoints, Section } from "@/components/marketing/primitives";
 import { NewsletterInline } from "@/components/forms/newsletter-inline";
+import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { siteConfig } from "@agency/shared/config/site";
 import { getJobOpenings } from "@/lib/content";
 
@@ -24,24 +24,19 @@ export default async function CareersPage() {
   const jobs = await getJobOpenings();
   return (
     <>
-      <PageHero
-        crumbs={[{ label: "Careers", href: "/careers" }]}
-        eyebrow="Careers"
-        title={
-          <>
-            Build software that lasts, <span className="text-muted-foreground">with people who care how it is built.</span>
-          </>
-        }
-        lead="We are a small, founder-led studio. When we hire, we look for engineers and designers who write clearly, own outcomes and enjoy working directly with clients."
-      />
-      <Section size="sm">
+      <Section size="none" tone="soft" className="bg-[radial-gradient(ellipse_at_top_right,var(--brand-soft),transparent_65%)] pt-5 pb-8 sm:pt-7 sm:pb-10">
         <Container>
-          <SectionHeader eyebrow="Open roles" title={jobs.length ? `${jobs.length} open ${jobs.length === 1 ? "role" : "roles"}` : "No open roles right now"} align="stack" className="mb-10" />
+          <Breadcrumbs items={[{ label: "Careers", href: "/careers" }]} />
+          <h1 className="type-h2 mt-4">Careers at <span className="text-brand">{siteConfig.name}</span></h1>
+          <p className="mt-3 max-w-[65ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
+            We’re a founder-led studio for engineers and designers who enjoy working directly with clients.
+          </p>
+          <h2 className="type-h3 mt-6 mb-3">Open roles</h2>
           {jobs.length > 0 ? (
-            <ul className="border-t border-border">
+            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
               {jobs.map((job) => (
-                <li key={job.slug} className="border-b border-border">
-                  <Link href={`/careers/${job.slug}`} className="group flex flex-col gap-2 py-6 sm:flex-row sm:items-center sm:justify-between">
+                <li key={job.slug}>
+                  <Link href={`/careers/${job.slug}`} className="group flex items-center justify-between gap-3 px-4 py-3.5 focus-visible:outline-offset-[-3px] sm:px-5">
                     <span>
                       <span className="block font-heading text-[1.2rem] font-medium group-hover:text-brand">{job.title}</span>
                       <span className="mt-1 block text-[0.9rem] text-muted-foreground">
@@ -49,18 +44,17 @@ export default async function CareersPage() {
                         {job.remote ? " · Remote" : ""}
                       </span>
                     </span>
-                    <ArrowUpRight aria-hidden="true" className="size-5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <ArrowUpRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
                   </Link>
                 </li>
               ))}
             </ul>
           ) : (
-            <div className="grid gap-8 rounded-2xl border border-dashed border-border p-8 sm:p-12 lg:grid-cols-2 lg:items-center">
+            <div className="grid gap-4 rounded-2xl border border-border bg-card p-4 shadow-xs sm:p-5 md:grid-cols-2 md:items-center md:gap-8">
               <div>
-                <Inbox className="size-7 text-muted-foreground" aria-hidden="true" />
-                <p className="type-h4 mt-5">We are not hiring at the moment</p>
-                <p className="mt-2 max-w-md leading-relaxed text-muted-foreground">
-                  New roles are published here first. Leave your email and we will let you know when we open one — nothing else.
+                <p className="type-h4">No open roles right now</p>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  Leave your email for a note when a role opens.
                 </p>
               </div>
               <NewsletterInline source="careers" buttonLabel="Notify me" />
@@ -68,10 +62,10 @@ export default async function CareersPage() {
           )}
         </Container>
       </Section>
-      <Section tone="soft">
+      <Section size="none" className="border-t border-border py-7 sm:py-9">
         <Container>
-          <SectionHeader eyebrow="How we work" title="What working here is like" align="stack" />
-          <RuledPoints points={howWeWork} columns={2} />
+          <h2 className="type-h3 mb-3">How we work</h2>
+          <RuledPoints points={howWeWork} numbered={false} className="[&>div]:py-4" />
         </Container>
       </Section>
     </>

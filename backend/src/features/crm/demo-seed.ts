@@ -31,7 +31,6 @@ export function demoSeed(): Record<string, Record<string, unknown>[]> {
     { n: 9, full_name: "Hannah Brooks", company: "Peak Ledger", country: "Australia", industry: "finance-fintech", source: "linkedin", status: "lost", estimated_value: 60000, assigned_to: SALES, created_by: OPS, d: -35 },
     { n: 10, full_name: "Ethan Clarke", company: "Northbridge Advisory", country: "Canada", industry: "professional-services", source: "cold_outreach", status: "follow_up_later", estimated_value: 12000, assigned_to: OPS, created_by: OPS, d: -18 },
     { n: 11, full_name: "Aisha Rahman", company: "Medina Travel Co", country: "United Arab Emirates", industry: "travel-hospitality", source: "upwork", status: "contacted", estimated_value: 9000, assigned_to: OPS, created_by: OPS, d: -4 },
-    { n: 12, full_name: "Tom Becker", company: "Becker Motors", country: "United States", industry: "automotive", source: "website", status: "new", estimated_value: null, assigned_to: null, created_by: null, d: 0 },
   ].map((l) => ({
     id: id("1", l.n),
     full_name: l.full_name,
@@ -139,7 +138,6 @@ export function demoSeed(): Record<string, Record<string, unknown>[]> {
 
   const meetings = [
     { n: 1, lead: 4, title: "Discovery call — Fieldstone Logistics", starts: 1, status: "scheduled", link: "Video call" },
-    { n: 2, lead: 7, title: "Scope review — Atelier Verre", starts: 2, status: "scheduled", link: "Video call" },
     { n: 3, lead: 2, title: "Intro call — Kessler Bau", starts: -5, status: "completed", link: "Phone" },
   ].map((m) => ({
     id: id("8", m.n),
@@ -207,21 +205,16 @@ export function demoSeed(): Record<string, Record<string, unknown>[]> {
 
   return {
     profiles,
-    team_invitations: [],
     leads,
     lead_notes: notes,
     lead_activities: activities,
     clients,
     projects,
-    project_members: [],
     milestones,
     tasks,
     follow_ups: followUps,
     meetings,
     proposals,
     payments,
-    audit_logs: [],
-    newsletter_subscribers: [],
-    job_applications: [],
   };
 }

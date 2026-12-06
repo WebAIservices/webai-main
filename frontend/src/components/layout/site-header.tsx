@@ -18,6 +18,7 @@ export interface FeaturedProjectTeaser {
   title: string;
   tagline: string;
   href: string;
+  label: string;
   image?: { src: string; alt: string };
 }
 
@@ -75,23 +76,36 @@ export function SiteHeader({ featuredProject }: { featuredProject?: FeaturedProj
           >
             <NavigationMenu.List className="flex items-center gap-0.5">
               {megaMenus.map((menu) => (
-                <NavigationMenu.Item key={menu.id} value={menu.id}>
-                  <NavigationMenu.Trigger
-                    className={cn(
-                      "group inline-flex h-9 items-center gap-1 rounded-md px-3 text-[0.9rem] font-medium text-foreground/80 transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:text-foreground",
-                      isActive(menu.href) && "text-foreground",
-                    )}
-                  >
-                    {menu.label}
-                    <ChevronDown
-                      aria-hidden="true"
-                      className="size-3.5 opacity-60 transition-transform duration-200 group-data-[state=open]:rotate-180"
-                    />
-                  </NavigationMenu.Trigger>
-                  <NavigationMenu.Content className="w-full data-[motion^=from-]:animate-in data-[motion^=from-]:fade-in data-[motion^=to-]:animate-out data-[motion^=to-]:fade-out">
-                    <MegaPanel menu={menu} featuredProject={featuredProject} />
-                  </NavigationMenu.Content>
-                </NavigationMenu.Item>
+                  <NavigationMenu.Item key={menu.id} value={menu.id}>
+                    <NavigationMenu.Trigger
+                      asChild
+                      className={cn(
+                        "group inline-flex h-9 items-center gap-1 rounded-md px-3 text-[0.9rem] font-medium text-foreground/80 transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:text-foreground",
+                        isActive(menu.href) && "text-foreground",
+                      )}
+                    >
+                      <Link
+                        href={menu.href}
+                        aria-current={pathname === menu.href ? "page" : undefined}
+                        onNavigate={() => setOpenMenu("")}
+                        onKeyDown={(event) => {
+                          if (event.key === "ArrowDown" && openMenu !== menu.id) {
+                            event.preventDefault();
+                            setOpenMenu(menu.id);
+                          }
+                        }}
+                      >
+                        {menu.label}
+                        <ChevronDown
+                          aria-hidden="true"
+                          className="size-3.5 opacity-60 transition-transform duration-200 group-data-[state=open]:rotate-180"
+                        />
+                      </Link>
+                    </NavigationMenu.Trigger>
+                    <NavigationMenu.Content className="w-full data-[motion^=from-]:animate-in data-[motion^=from-]:fade-in data-[motion^=to-]:animate-out data-[motion^=to-]:fade-out">
+                      <MegaPanel menu={menu} featuredProject={featuredProject} />
+                    </NavigationMenu.Content>
+                  </NavigationMenu.Item>
               ))}
               {primaryLinks.map((link) => (
                 <NavigationMenu.Item key={link.href}>
@@ -161,7 +175,7 @@ const panelIntro: Record<NavMenu["id"], string> = {
   services: "Twenty services across product engineering, applied AI and the work that keeps software healthy after launch.",
   technologies: "A deliberately focused stack. We choose tools for longevity and hiring depth, not novelty.",
   industries: "Software shaped around how each industry actually operates — its data, workflows and regulations.",
-  portfolio: "Real projects with source code and live demos, written up honestly: what was built and why.",
+  portfolio: "Explore founder-built projects and reviews of live business websites.",
   company: "A founder-led studio. You work directly with the people who design, build and support your product.",
 };
 
@@ -271,7 +285,7 @@ function PortfolioPanel({ menu, featuredProject }: { menu: NavMenu; featuredProj
                 />
               </div>
             )}
-            <p className="type-eyebrow mt-4 text-muted-foreground">Featured project</p>
+            <p className="type-eyebrow mt-4 text-muted-foreground">{featuredProject.label}</p>
             <p className="mt-2 font-heading text-[1.05rem] font-medium">{featuredProject.title}</p>
             <p className="mt-1 text-[0.85rem] text-muted-foreground">{featuredProject.tagline}</p>
           </Link>

@@ -84,7 +84,7 @@ export const siteConfig = {
       name: "Anant",
       role: "Co-founder · Technology",
       focus: "Engineering, architecture and delivery",
-      bio: "Anant leads engineering: technical discovery, solution architecture, development standards and deployment. When a decision affects how your product is built, Anant is the person in the conversation.",
+      bio: "Anant leads engineering, from technical discovery and architecture to code quality and deployment.",
       responsibilities: [
         "Software development and code quality",
         "Solution architecture and technology selection",
@@ -98,7 +98,7 @@ export const siteConfig = {
       name: "Utkarsh",
       role: "Co-founder · Partnerships",
       focus: "Client relationships and business development",
-      bio: "Utkarsh is usually your first point of contact — making sure we understand what you want to achieve commercially, shaping proposals and engagement terms, and staying close to the relationship long after launch.",
+      bio: "Utkarsh leads client partnerships, from the first conversation through proposals and ongoing collaboration.",
       responsibilities: [
         "International client acquisition",
         "Business development and proposals",
@@ -111,7 +111,7 @@ export const siteConfig = {
       name: "Shubham",
       role: "Co-founder · Operations",
       focus: "Delivery operations, research and quality",
-      bio: "Shubham keeps projects running smoothly — coordinating delivery, managing research and content, running quality checks before anything ships, and keeping the administrative side out of your way.",
+      bio: "Shubham runs delivery operations, coordinating projects, research and quality checks.",
       responsibilities: [
         "Project coordination",
         "Quality assurance",
@@ -119,8 +119,20 @@ export const siteConfig = {
         "Content management and administration",
       ],
     },
-    { slug: "vinay-anand", name: "Vinay Anand", role: "Founder" },
-    { slug: "saksham", name: "Saksham", role: "Co-founder" },
+    {
+      slug: "vinay-anand",
+      name: "Vinay Anand",
+      role: "Founder · Marketing",
+      focus: "Marketing and positioning",
+      bio: "Vinay leads marketing and shapes how WebAIServices reaches its audience.",
+    },
+    {
+      slug: "saksham",
+      name: "Saksham",
+      role: "Co-founder · Product & Technology",
+      focus: "Product and technology",
+      bio: "Saksham guides product direction and the technical decisions behind it.",
+    },
   ] satisfies TeamMemberConfig[],
   seo: {
     titleTemplate: `%s · ${brandName}`,

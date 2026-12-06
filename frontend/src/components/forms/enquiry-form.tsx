@@ -10,6 +10,7 @@ import { Field, FormAlert, Honeypot, inputClass, textareaClass } from "@/compone
 import { HumanCheck, humanCheckEnabled } from "@/components/forms/human-check";
 import { Button } from "@/components/ui/button";
 import { apiUrl, postJson } from "@/lib/api/client";
+import { cn } from "@/lib/utils";
 import { enquirySchema, type EnquiryInput } from "@agency/shared/lib/validation/schemas";
 
 type EnquiryReceipt = { reference: string; mode: "database" | "development" };
@@ -94,7 +95,7 @@ export function EnquiryForm() {
   return (
     <form
       aria-label="Project enquiry"
-      className="relative grid gap-6 sm:grid-cols-2"
+      className="relative grid gap-x-4 gap-y-2 sm:grid-cols-2 sm:gap-y-4 sm:[@media(max-height:44rem)]:gap-y-2.5"
       method="post"
       noValidate
       onSubmit={(event) => {
@@ -108,23 +109,23 @@ export function EnquiryForm() {
       }}
     >
       <Honeypot register={register("company_website")} />
-      <Field id="enquiry-name" label="Full Name" error={errors.fullName?.message} className="min-w-0 sm:col-span-2">
+      <Field id="enquiry-name" label="Full Name" error={errors.fullName?.message} className="min-w-0 gap-1 sm:col-span-2">
         <input className={inputClass} autoComplete="name" placeholder="Your full name" required {...register("fullName")} />
       </Field>
-      <Field id="enquiry-email" label="Email Address" error={errors.email?.message} className="min-w-0">
+      <Field id="enquiry-email" label="Email Address" error={errors.email?.message} className="min-w-0 gap-1">
         <input className={inputClass} type="email" autoComplete="email" placeholder="you@company.com" required {...register("email")} />
       </Field>
-      <Field id="enquiry-phone" label="Phone Number"  className="min-w-0">
+      <Field id="enquiry-phone" label="Phone Number" className="min-w-0 gap-1">
         <input className={inputClass} type="tel" autoComplete="tel" placeholder="+91 7903889129" {...register("phone")} />
       </Field>
-      <Field id="enquiry-company" label="Company / Business Name" optional error={errors.company?.message} className="min-w-0 sm:col-span-2">
+      <Field id="enquiry-company" label="Company / Business Name" optional error={errors.company?.message} className="min-w-0 gap-1 sm:col-span-2">
         <input className={inputClass} autoComplete="organization" placeholder="Your company name" {...register("company")} />
       </Field>
-      <Field id="enquiry-message" label="What would you like to discuss?" error={errors.message?.message} className="min-w-0 sm:col-span-2">
+      <Field id="enquiry-message" label="What would you like to discuss?" error={errors.message?.message} className="min-w-0 gap-1 sm:col-span-2">
         <textarea
-          className={textareaClass}
-          rows={5}
-          placeholder="Tell us about your project, business requirements, website, mobile app, AI automation, or anything else you would like to discuss."
+          className={cn(textareaClass, "min-h-20 py-2 sm:[@media(height>44rem)]:min-h-24 sm:[@media(max-height:44rem)]:h-20")}
+          rows={3}
+          placeholder="Tell us about your project."
           required
           {...register("message")}
         />
@@ -143,9 +144,6 @@ export function EnquiryForm() {
             <>Send Message <ArrowRight className="size-4" aria-hidden="true" /></>
           )}
         </Button>
-        <p className="mt-3 text-center text-[0.85rem] text-muted-foreground">
-          No spam. No obligation. Just a conversation about your project.
-        </p>
         <p className="mt-2 text-center text-[0.8rem] text-muted-foreground">
           See our <Link href="/legal/privacy-policy" className="link-underline">privacy policy</Link> for how we use your details.
         </p>

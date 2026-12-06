@@ -4,11 +4,11 @@ import type { Point } from "@/types/content";
 
 export function WhyUsSection({ points }: { points: Point[] }) {
   return (
-    <Section>
+    <Section size="sm">
       <Container className="grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
-            <Eyebrow index="06">Why choose us</Eyebrow>
+            <Eyebrow>Why choose us</Eyebrow>
             <h2 className="type-h2 mt-5">
               What you can <span className="text-muted-foreground">hold us to.</span>
             </h2>

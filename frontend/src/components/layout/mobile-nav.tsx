@@ -51,15 +51,21 @@ export function MobileNav() {
           <Accordion.Root type="single" collapsible>
             {megaMenus.map((menu) => (
               <Accordion.Item key={menu.id} value={menu.id} className="border-b border-border">
-                <Accordion.Header>
-                  <Accordion.Trigger className="group flex min-h-12 w-full items-center justify-between text-left text-[1.05rem] font-medium">
-                    {menu.label}
-                    <ChevronDown
-                      aria-hidden="true"
-                      className="size-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180"
-                    />
-                  </Accordion.Trigger>
-                </Accordion.Header>
+                <div className="flex items-center justify-between gap-2">
+                  <SheetClose asChild>
+                    <Link href={menu.href} aria-current={pathname === menu.href ? "page" : undefined} className="flex min-h-12 flex-1 items-center text-[1.05rem] font-medium">
+                      {menu.label}
+                    </Link>
+                  </SheetClose>
+                  <Accordion.Header>
+                    <Accordion.Trigger aria-label={`${menu.label} menu`} className="group grid size-11 place-items-center rounded-md hover:bg-muted">
+                      <ChevronDown
+                        aria-hidden="true"
+                        className="size-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180"
+                      />
+                    </Accordion.Trigger>
+                  </Accordion.Header>
+                </div>
                 <Accordion.Content className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
                   <div className="pb-4">
                     {menu.groups.map((group) => (

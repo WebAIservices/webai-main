@@ -1,38 +1,33 @@
 import Image from "next/image";
 import { SocialIcon } from "@/components/icons";
 import type { TeamMemberConfig } from "@agency/shared/config/site";
+import { cn } from "@/lib/utils";
 
 /** Configurable portrait; falls back to a monogram tile when no photo is set. */
 export function TeamCard({ member, detailed = false }: { member: TeamMemberConfig; detailed?: boolean }) {
-  const { responsibilities = [] } = member;
+  const Heading = detailed ? "h2" : "h3";
   return (
-    <article className="flex flex-col">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-border bg-paper-soft">
-        {member.image ? (
-          <Image src={member.image} alt={`Portrait of ${member.name}`} fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover" />
-        ) : (
-          <div aria-hidden="true" className="bg-grid absolute inset-0 grid place-items-center">
-            <span className="font-heading text-[5rem] leading-none font-medium tracking-[-0.04em] text-foreground/85">
-              {member.name.slice(0, 1)}
-            </span>
-          </div>
-        )}
+    <article className={cn("flex flex-col", detailed && "h-full rounded-2xl border border-border bg-card p-4 shadow-xs sm:p-5")}>
+      <div className={cn(detailed && "flex items-center gap-3.5")}>
+        <div className={cn("relative overflow-hidden border", detailed
+          ? "size-13 shrink-0 rounded-xl border-brand/15 bg-brand-soft"
+          : "aspect-[4/5] rounded-2xl border-border bg-paper-soft")}>
+          {member.image ? (
+            <Image src={member.image} alt={`Portrait of ${member.name}`} fill sizes={detailed ? "52px" : "(min-width: 1024px) 33vw, 100vw"} className="object-cover" />
+          ) : (
+            <div aria-hidden="true" className={cn("absolute inset-0 grid place-items-center font-heading font-medium", detailed ? "text-lg text-brand" : "bg-grid text-[5rem] leading-none tracking-[-0.04em] text-foreground/85")}>
+              {detailed ? member.name.trim().split(/\s+/).slice(0, 2).map((name) => name[0]).join("") : member.name.slice(0, 1)}
+            </div>
+          )}
+        </div>
+        <div className={detailed ? "min-w-0" : "mt-6"}>
+          <Heading className={detailed ? "type-h4" : "type-h3"}>{member.name}</Heading>
+          <p className={cn("mt-1 font-mono tracking-wide text-brand uppercase", detailed ? "text-[0.68rem]" : "text-[0.75rem]")}>{member.role}</p>
+        </div>
       </div>
-      <h3 className="type-h3 mt-6">{member.name}</h3>
-      <p className="mt-1 font-mono text-[0.75rem] tracking-wide text-brand uppercase">{member.role}</p>
-      {member.bio && <p className="mt-4 leading-relaxed text-muted-foreground">{member.bio}</p>}
-      {detailed && responsibilities.length > 0 && (
-        <ul className="mt-6 space-y-2 border-t border-border pt-6">
-          {responsibilities.map((r) => (
-            <li key={r} className="flex gap-3 text-[0.925rem]">
-              <span aria-hidden="true" className="mt-[0.55em] size-1.5 shrink-0 rounded-[1px] bg-brand" />
-              {r}
-            </li>
-          ))}
-        </ul>
-      )}
+      {member.bio && <p className={cn("mt-4 leading-relaxed text-muted-foreground", detailed && "text-sm")}>{member.bio}</p>}
       {(member.linkedin || member.github) && (
-        <div className="mt-6 flex gap-2">
+        <div className={cn("flex gap-2", detailed ? "mt-3" : "mt-6")}>
           {member.linkedin && (
             <a href={member.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${member.name} on LinkedIn`} className="grid size-9 place-items-center rounded-md border border-border text-muted-foreground hover:text-foreground">
               <SocialIcon platform="linkedin" />

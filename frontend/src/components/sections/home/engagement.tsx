@@ -3,11 +3,10 @@ import type { EngagementModel } from "@/types/content";
 
 export function EngagementSection({ models }: { models: EngagementModel[] }) {
   return (
-    <Section>
+    <Section size="sm">
       <Container>
         <SectionHeader
           eyebrow="Engagement models"
-          index="08"
           title={
             <>
               Three ways to work together. One standard of delivery.
