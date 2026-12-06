@@ -5,7 +5,7 @@ test.describe("public website", () => {
     await page.setViewportSize({ width: 1264, height: 630 });
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("We build digital experiences");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Let's build digital experiences");
     const cta = page.getByRole("link", { name: /Start your project/ });
     await expect(cta).toHaveAttribute("href", "/get-quote");
     await expect(cta).toBeInViewport({ ratio: 1 });
